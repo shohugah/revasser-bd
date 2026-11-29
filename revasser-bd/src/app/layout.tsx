@@ -10,7 +10,7 @@ export function generateMetadata(): Metadata {
     metadataBase: new URL(SITE),
     title: { default: seo.title, template: `%s | ${seo.siteName}` },
     description: seo.description,
-    openGraph: { title: seo.title, description: seo.shareText, siteName: seo.siteName, locale: "en_BD", type: "website", images: [OG_IMAGE] },
+    openGraph: { title: seo.title, description: seo.shareText || seo.description, siteName: seo.siteName, locale: "en_BD", type: "website", images: [OG_IMAGE] },
     twitter: { card: "summary_large_image", images: [OG_IMAGE] },
   };
 }
