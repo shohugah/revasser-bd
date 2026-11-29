@@ -8,7 +8,9 @@ export const dynamic = "force-static";
 
 export function generateMetadata(): Metadata {
   const seo = getSeo();
-  return { ...pageMeta(seo.title, seo.description, "/"), title: { absolute: seo.title } };
+  const meta = pageMeta(seo.title, seo.description, "/");
+  const shared = seo.shareText || seo.description;
+  return { ...meta, title: { absolute: seo.title }, openGraph: { ...meta.openGraph, description: shared }, twitter: { ...meta.twitter, description: shared } };
 }
 
 export default async function HomePage() {
