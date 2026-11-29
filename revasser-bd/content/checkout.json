@@ -7,7 +7,7 @@
   "insideDistrict": "Dhaka",
   "insideLabel": "Inside Dhaka",
   "outsideLabel": "Outside Dhaka",
-  "insideFee": 70,
+  "insideFee": 80,
   "outsideFee": 130,
   "districts": [
     "Dhaka",
