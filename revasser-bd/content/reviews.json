@@ -1,9 +1,3 @@
 {
-  "reviews": [
-    {
-      "name": "Preview Test",
-      "text": "This is a practice review",
-      "source": ""
-    }
-  ]
+  "reviews": []
 }
