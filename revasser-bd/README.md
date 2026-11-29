@@ -20,6 +20,7 @@ made from `ORDERS_SECRET`, so changing that secret signs everyone out.
 A changed setting only takes effect after the next deployment.
 
 Reviews added in `/admin` are saved to `content/reviews.json` (home page) or the product file, with the same key.
+Settings saved in `/admin` go to `content/checkout.json` and `content/footer.json`, with the same key.
 
 Adding products and photos in `/admin` needs `GITHUB_TOKEN` in Vercel: a fine-grained GitHub key for
 this repository only, with Contents read and write. The live site saves to `main`; a test copy saves
