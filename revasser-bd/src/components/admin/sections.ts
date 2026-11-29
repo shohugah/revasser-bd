@@ -6,7 +6,7 @@ export const SECTIONS = [
   { slug: "orders", name: "Orders", icon: ShoppingCart, stage: 4, about: "See orders and change their status." },
   { slug: "customers", name: "Customers", icon: Users, stage: 5, about: "Customers built from your orders." },
   { slug: "coupons", name: "Coupons", icon: Percent, stage: 5, about: "Create and switch off discount codes." },
-  { slug: "reviews", name: "Reviews", icon: Star, stage: 5, about: "Add and remove product reviews." },
+  { slug: "reviews", name: "Reviews", icon: Star, stage: 5, about: "Add, edit and remove customer reviews." },
   { slug: "analytics", name: "Analytics", icon: BarChart3, stage: 2, about: "Sales charts and best sellers." },
   { slug: "content", name: "Website Content", icon: FileText, stage: 6, about: "Home page, banners and policy pages." },
   { slug: "seo", name: "SEO", icon: Search, stage: 6, about: "Titles and descriptions for Google and sharing." },
