@@ -12,6 +12,8 @@ export function generateMetadata(): Metadata {
     description: seo.description,
     openGraph: { title: seo.title, description: seo.shareText || seo.description, siteName: seo.siteName, locale: "en_BD", type: "website", images: [OG_IMAGE] },
     twitter: { card: "summary_large_image", images: [OG_IMAGE] },
+    // Proves ownership to Google Search Console. Removing it un-verifies the site there.
+    verification: { google: "7rCyOwhd6L7C_XuKLQ3_IxDTRfEgfONEojJUVWPFfdo" },
   };
 }
 
