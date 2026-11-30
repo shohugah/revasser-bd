@@ -4,6 +4,7 @@ import { listOrders } from "@/lib/admin-orders";
 import { isSale } from "@/lib/stats";
 import { Problem } from "@/components/admin/Widgets";
 import { CouponList } from "@/components/admin/CouponList";
+import { Freshness } from "@/components/admin/Pending";
 
 export default async function Coupons() {
   await requireAdmin();
@@ -22,6 +23,7 @@ export default async function Coupons() {
   return (
     <>
       {title}
+      <Freshness at={result.readAt} />
       <CouponList start={result.coupons} used={used} />
     </>
   );
