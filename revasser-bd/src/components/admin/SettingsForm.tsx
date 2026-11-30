@@ -82,7 +82,7 @@ export function SettingsForm({ start, typed }: { start: Settings; typed: string[
         {box("insideFee", "Inside Dhaka (taka)", { inputMode: "numeric", maxLength: 5 })}
         {box("outsideFee", "Outside Dhaka (taka)", { inputMode: "numeric", maxLength: 5 })}
         {feeChanged && typed.length > 0 && (
-          <p className={warning}>Text typed by hand does not change by itself. The home page also says: “{typed.join("” and “")}”. Change it under Pages CMS.</p>
+          <p className={warning}>Text typed by hand does not change by itself. The home page also says: “{typed.join("” and “")}”. Change it under Website Content, Benefits strip.</p>
         )}
       </section>
 

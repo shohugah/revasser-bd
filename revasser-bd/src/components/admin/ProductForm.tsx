@@ -3,28 +3,12 @@
 import { useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, Trash2 } from "lucide-react";
-import { draftProblem, MAX_PHOTO_BYTES, MAX_PHOTOS, MAX_REQUEST_BYTES, type ProductDraft } from "@/lib/catalog-edit";
+import { draftProblem, MAX_PHOTOS, MAX_REQUEST_BYTES, type ProductDraft } from "@/lib/catalog-edit";
+import { shrink } from "./shrink";
 
 const input = "mt-1 block w-full border border-[#8c8f94] bg-white px-3 py-2 text-base";
 const primary = "min-h-11 bg-[#2271b1] px-5 text-sm text-white disabled:opacity-50";
 const secondary = "min-h-11 border border-[#2271b1] bg-white px-4 text-sm text-[#2271b1] disabled:opacity-50";
-
-/** Shrinks a chosen picture to at most 1600px and saves it as JPEG, so pages stay fast. */
-async function shrink(file: File) {
-  const picture = await createImageBitmap(file, { imageOrientation: "from-image" });
-  for (const [side, quality] of [[1600, 0.85], [1400, 0.75], [1100, 0.7]]) {
-    const scale = Math.min(1, side / Math.max(picture.width, picture.height));
-    const canvas = Object.assign(document.createElement("canvas"), { width: Math.round(picture.width * scale), height: Math.round(picture.height * scale) });
-    const g = canvas.getContext("2d")!;
-    g.fillStyle = "#fff";
-    g.fillRect(0, 0, canvas.width, canvas.height);
-    g.drawImage(picture, 0, 0, canvas.width, canvas.height);
-    const url = canvas.toDataURL("image/jpeg", quality);
-    const data = url.slice(url.indexOf(",") + 1);
-    if (data.length * 0.75 < Math.min(MAX_PHOTO_BYTES, 900_000) || side === 1100) return { data, url };
-  }
-  throw new Error("too large");
-}
 
 type Props = { id: string | null; sha: string; start: ProductDraft; categories: { slug: string; name: string }[] };
 
