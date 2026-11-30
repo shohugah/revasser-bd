@@ -6,11 +6,24 @@ import { usePathname } from "next/navigation";
 import { ExternalLink, LogOut, Menu, X } from "lucide-react";
 import { SECTIONS } from "./sections";
 import { Pending } from "./Pending";
+import { Loading } from "./Loading";
 
 export function AdminShell({ email, children }: { email: string; children: React.ReactNode }) {
   const path = usePathname();
   const [open, setOpen] = useState(false);
-  useEffect(() => setOpen(false), [path]);
+  // The menu item that was just clicked, until its screen arrives.
+  const [going, setGoing] = useState("");
+  useEffect(() => {
+    setOpen(false);
+    setGoing("");
+  }, [path]);
+
+  function go(e: React.MouseEvent, href: string) {
+    // A click that opens a new tab leaves this screen as it is.
+    if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    setOpen(false);
+    setGoing(href === path ? "" : href);
+  }
 
   async function signOut() {
     await fetch("/api/admin/session", { method: "DELETE" });
@@ -37,7 +50,7 @@ export function AdminShell({ email, children }: { email: string; children: React
           const href = slug ? `/admin/${slug}` : "/admin";
           const active = path === href || (!!slug && path.startsWith(`${href}/`));
           return (
-            <Link key={slug} href={href} title={name} aria-current={active ? "page" : undefined} className={`flex min-h-11 items-center gap-3 px-4 ${active ? "bg-[#2271b1] text-white" : "hover:bg-[#2c3338] hover:text-[#72aee6]"}`}>
+            <Link key={slug} href={href} prefetch={false} onClick={(e) => go(e, href)} title={name} aria-current={active ? "page" : undefined} className={`flex min-h-11 items-center gap-3 px-4 ${active ? "bg-[#2271b1] text-white" : "hover:bg-[#2c3338] hover:text-[#72aee6]"}`}>
               <Icon className="h-5 w-5 shrink-0" strokeWidth={1.5} />
               <span className="md:sr-only lg:not-sr-only">{name}</span>
               <Pending />
@@ -45,7 +58,10 @@ export function AdminShell({ email, children }: { email: string; children: React
           );
         })}
       </nav>
-      <main className="px-4 pb-10 pt-16 md:ml-14 lg:ml-56 lg:px-8 print:m-0 print:p-0">{children}</main>
+      <main className="px-4 pb-10 pt-16 md:ml-14 lg:ml-56 lg:px-8 print:m-0 print:p-0">
+        {going && <Loading />}
+        <div hidden={!!going}>{children}</div>
+      </main>
     </div>
   );
 }
