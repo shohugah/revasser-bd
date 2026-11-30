@@ -14,14 +14,13 @@ export default async function Reviews({ searchParams }: { searchParams: Promise<
   if (typeof wanted !== "string" || !(wanted === HOME || ID_PATTERN.test(wanted))) notFound();
   const content = getContent();
   // Names as the shop shows them; the website's own names if the sheet cannot be read.
-  const sheet = await sheetFor(content.products).catch(() => null);
+  const [sheet, result] = await Promise.all([sheetFor(content.products).catch(() => null), listReviews(wanted)]);
   const places = [
     { id: HOME, name: "Home page" },
     ...content.products.map((p) => ({ id: p.id, name: sheet?.[p.id]?.name || p.name })).sort((a, b) => a.name.localeCompare(b.name)),
   ];
   // A product added in the last few minutes may not be in the built list yet.
   if (!places.some((p) => p.id === wanted)) places.push({ id: wanted, name: wanted });
-  const result = await listReviews(wanted);
   const homeHidden = wanted === HOME && !content.sections.includes("Reviews");
   return (
     <>
