@@ -3,6 +3,7 @@ import { requireAdmin } from "@/lib/admin";
 import { listOrders } from "@/lib/admin-orders";
 import { Problem } from "@/components/admin/Widgets";
 import { OrderDetail } from "@/components/admin/OrderDetail";
+import { Freshness } from "@/components/admin/Pending";
 
 export default async function Order({ params }: { params: Promise<{ orderNo: string }> }) {
   await requireAdmin();
@@ -15,6 +16,7 @@ export default async function Order({ params }: { params: Promise<{ orderNo: str
   return (
     <>
       {back}
+      <Freshness at={result.readAt} />
       <OrderDetail key={order.orderNo} start={order} />
     </>
   );
