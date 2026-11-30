@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { currentAdmin, tooMany } from "@/lib/admin";
 import { saveCoupon } from "@/lib/admin-coupons";
+import { forgetAdminSheet } from "@/lib/admin-sheet";
 import { couponProblem, NEW_CODE, onlySwitchesOff, type CouponValues } from "@/lib/coupon-edit";
 
 export const dynamic = "force-dynamic";
@@ -30,7 +31,8 @@ export async function POST(req: NextRequest) {
   if (problem) return fail(problem, 400);
 
   try {
-    const result = await saveCoupon(code, expected, next, admin.email);
+    // Forgotten even if the reply is lost: the sheet may have changed.
+    const result = await saveCoupon(code, expected, next, admin.email).finally(forgetAdminSheet);
     if (!result.ok) return fail(result.error, result.status, { coupon: result.coupon });
     return NextResponse.json(result);
   } catch (err) {
