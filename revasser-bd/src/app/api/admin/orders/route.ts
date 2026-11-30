@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { currentAdmin, tooMany } from "@/lib/admin";
 import { saveOrder } from "@/lib/admin-orders";
+import { forgetAdminSheet } from "@/lib/admin-sheet";
 import { MAX_MESSAGE, validStatus, type StockAction } from "@/lib/order-edit";
 
 export const dynamic = "force-dynamic";
@@ -28,7 +29,8 @@ export async function POST(req: NextRequest) {
   if ("message" in changes && (typeof changes.message !== "string" || changes.message.length > MAX_MESSAGE)) return fail(`The message can be up to ${MAX_MESSAGE} characters.`, 400);
 
   try {
-    const result = await saveOrder(orderNo, expected, changes, stock, admin.email);
+    // Forgotten even if the reply is lost: the sheet may have changed.
+    const result = await saveOrder(orderNo, expected, changes, stock, admin.email).finally(forgetAdminSheet);
     if (!result.ok) return fail(result.error, result.status, { order: result.order });
     if (result.moved.length) {
       // Show the new stock on the shop straight away.
