@@ -8,7 +8,7 @@ export const SECTIONS = [
   { slug: "coupons", name: "Coupons", icon: Percent, stage: 5, about: "Create and switch off discount codes." },
   { slug: "reviews", name: "Reviews", icon: Star, stage: 5, about: "Add, edit and remove customer reviews." },
   { slug: "analytics", name: "Analytics", icon: BarChart3, stage: 2, about: "Sales charts and best sellers." },
-  { slug: "content", name: "Website Content", icon: FileText, stage: 6, about: "Home page, banners and policy pages." },
+  { slug: "content", name: "Website Content", icon: FileText, stage: 6, about: "Home page words, photos and sections." },
   { slug: "seo", name: "SEO", icon: Search, stage: 6, about: "Titles and descriptions for Google and sharing." },
   { slug: "settings", name: "Settings", icon: Settings, stage: 6, about: "Delivery fees, payments and shop details." },
 ];
