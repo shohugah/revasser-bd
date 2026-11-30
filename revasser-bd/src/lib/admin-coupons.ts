@@ -1,5 +1,6 @@
 import "server-only";
 import { callOrderSheet, ordersReady } from "./orders";
+import { readAdminSheet } from "./admin-sheet";
 import type { Coupon, CouponValues } from "./coupon-edit";
 
 const ADMIN_SECRET = process.env.ADMIN_SHEET_SECRET?.trim() ?? "";
@@ -13,14 +14,14 @@ function explain(error: string) {
 }
 
 /** Call only after checking the admin session. */
-export async function listCoupons(): Promise<{ coupons: Coupon[] } | { problem: string }> {
+export async function listCoupons(): Promise<{ coupons: Coupon[]; readAt: number } | { problem: string }> {
   if (!ready()) return { problem: NOT_SET_UP };
   try {
-    const reply = await callOrderSheet<{ coupons?: Coupon[] }>({ action: "admin_coupons", admin: ADMIN_SECRET });
-    if (reply.error && explain(reply.error)) return { problem: explain(reply.error) };
-    if (reply.error || !Array.isArray(reply.coupons)) throw new Error(reply.error || "unexpected reply");
-    return { coupons: reply.coupons };
+    const reply = await readAdminSheet<{ coupons: Coupon[] }>("admin_coupons");
+    return { coupons: reply.coupons, readAt: reply.readAt };
   } catch (err) {
+    const known = explain(err instanceof Error ? err.message : "");
+    if (known) return { problem: known };
     console.error("Admin coupons not read:", err);
     return { problem: "Could not read your Google Sheet just now. Reload the page in a minute." };
   }

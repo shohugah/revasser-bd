@@ -1,5 +1,6 @@
 import "server-only";
 import { callOrderSheet, ordersReady } from "./orders";
+import { readAdminSheet } from "./admin-sheet";
 import type { AdminOrder, StockAction } from "./order-edit";
 import { localMobile } from "./customers";
 
@@ -16,15 +17,15 @@ function explain(error: string) {
 const tidy = (o: AdminOrder): AdminOrder => ({ ...o, mobile: localMobile(o.mobile) });
 
 /** Call only after checking the admin session: the result holds customer details. */
-export async function listOrders(): Promise<{ orders: AdminOrder[] } | { problem: string }> {
+export async function listOrders(): Promise<{ orders: AdminOrder[]; readAt: number } | { problem: string }> {
   if (!ready()) return { problem: NOT_SET_UP };
   try {
-    const reply = await callOrderSheet<{ orders?: AdminOrder[] }>({ action: "admin_orders", admin: ADMIN_SECRET });
-    if (reply.error && explain(reply.error)) return { problem: explain(reply.error) };
-    if (reply.error || !Array.isArray(reply.orders)) throw new Error(reply.error || "unexpected reply");
+    const reply = await readAdminSheet<{ orders: AdminOrder[] }>("admin_orders");
     // Newest first, even if the sheet has been re-sorted.
-    return { orders: reply.orders.map(tidy).reverse().sort((a, b) => (Date.parse(b.date) || 0) - (Date.parse(a.date) || 0)) };
+    return { orders: reply.orders.map(tidy).reverse().sort((a, b) => (Date.parse(b.date) || 0) - (Date.parse(a.date) || 0)), readAt: reply.readAt };
   } catch (err) {
+    const known = explain(err instanceof Error ? err.message : "");
+    if (known) return { problem: known };
     console.error("Admin orders not read:", err);
     return { problem: "Could not read your Google Sheet just now. Reload the page in a minute." };
   }

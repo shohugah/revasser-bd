@@ -1,5 +1,6 @@
 import "server-only";
 import { callOrderSheet, ordersReady } from "./orders";
+import { readAdminSheet } from "./admin-sheet";
 import type { SheetProduct } from "./product-edit";
 
 const ADMIN_SECRET = process.env.ADMIN_SHEET_SECRET?.trim() ?? "";
@@ -13,14 +14,14 @@ function explain(error: string) {
 const NOT_SET_UP = "The admin connection to your sheet is not set up yet. Add the ADMIN_SHEET_SECRET setting in Vercel, then deploy again.";
 
 /** Call only after checking the admin session. */
-export async function listProducts(): Promise<{ products: SheetProduct[] } | { problem: string }> {
+export async function listProducts(): Promise<{ products: SheetProduct[]; readAt: number } | { problem: string }> {
   if (!ready()) return { problem: NOT_SET_UP };
   try {
-    const reply = await callOrderSheet<{ products?: SheetProduct[] }>({ action: "admin_products", admin: ADMIN_SECRET });
-    if (reply.error && explain(reply.error)) return { problem: explain(reply.error) };
-    if (reply.error || !Array.isArray(reply.products)) throw new Error(reply.error || "unexpected reply");
-    return { products: reply.products };
+    const reply = await readAdminSheet<{ products: SheetProduct[] }>("admin_products");
+    return { products: reply.products, readAt: reply.readAt };
   } catch (err) {
+    const known = explain(err instanceof Error ? err.message : "");
+    if (known) return { problem: known };
     console.error("Admin products not read:", err);
     return { problem: "Could not read your Google Sheet just now. Reload the page in a minute." };
   }
