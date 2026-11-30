@@ -121,6 +121,8 @@ export default async function ProductPage({ params }: Props) {
                   price: p.price,
                   priceCurrency: "BDT",
                   url,
+                  // Some pieces are other makers' (e.g. Olaplex), so Revasser is the seller, not the brand.
+                  seller: { "@type": "Organization", name: "Revasser" },
                   ...(SCHEMA_AVAILABILITY[p.availability] && { availability: `https://schema.org/${SCHEMA_AVAILABILITY[p.availability]}` }),
                 },
               }]
