@@ -9,6 +9,9 @@ const nextConfig: NextConfig = {
     minimumCacheTTL: 2678400,
   },
   poweredByHeader: false,
+  // The sitemap reads /content when it refreshes on Vercel, so its bundle must ship those files.
+  // Without this it finds no products, categories or policy pages and lists only the fixed pages.
+  outputFileTracingIncludes: { "/sitemap.xml": ["./content/**/*"] },
   async redirects() {
     return [
       { source: "/category/trending-products", destination: "/shop/best-sellers", permanent: true },
