@@ -7,7 +7,7 @@ import { dayLabel, orderDay, taka } from "@/lib/stats";
 import { toWhatsAppNumber } from "@/lib/whatsapp";
 import { Problem } from "@/components/admin/Widgets";
 import { StatusBadge } from "@/components/admin/OrderList";
-import { Pending } from "@/components/admin/Pending";
+import { Freshness, Pending } from "@/components/admin/Pending";
 
 const box = "border border-[#c3c4c7] bg-white p-4";
 const heading = "mb-2 text-base font-semibold [font-family:inherit]";
@@ -31,6 +31,7 @@ export default async function CustomerPage({ params }: { params: Promise<{ id: s
       {back}
       <h1 className="break-words text-2xl [font-family:inherit]">{customer.name || "No name"}</h1>
       <p className="mt-1 text-sm text-[#50575e]">{customer.orders.length} {customer.orders.length === 1 ? "order" : "orders"} · {taka(customer.spent)} without cancelled and returned</p>
+      <Freshness at={result.readAt} />
       <div className="mt-4 grid items-start gap-4 lg:grid-cols-[1fr_20rem]">
         <section className={`${box} lg:order-last`}>
           <h2 className={heading}>Contact</h2>
