@@ -25,7 +25,7 @@ export default async function Reviews({ searchParams }: { searchParams: Promise<
   return (
     <>
       <h1 className="text-2xl [font-family:inherit]">Reviews</h1>
-      <p className="mt-1 max-w-2xl text-sm text-[#50575e]">Add only real words from real customers, with their permission.</p>
+      <p className="mt-1 max-w-2xl text-sm text-[#50575e]">Add only real words from real customers, with their permission. Reviews are public and stay in the website's history even after you delete them, so never type a phone number or address.</p>
       <ReviewPlace places={places} current={wanted} />
       {homeHidden && <Problem text="The Reviews section is switched off for the home page, so these will not show there yet." />}
       {"problem" in result ? <Problem text={result.problem} /> : <ReviewList key={wanted} target={wanted} start={result.reviews} />}
