@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getContent } from "@/lib/content";
+import { LOCAL_TEST_MODE } from "@/lib/local-test";
 import { COOKIE, MAX_AGE, currentUser, sessionValue, verifyGoogleToken } from "@/lib/session";
 
 export const dynamic = "force-dynamic";
@@ -22,7 +23,7 @@ export async function POST(req: NextRequest) {
     const value = user && sessionValue(user);
     if (!user || !value) return NextResponse.json({ error: "Google sign-in did not work. Please try again." }, { status: 401 });
     const res = NextResponse.json({ user });
-    res.cookies.set(COOKIE, value, { httpOnly: true, secure: process.env.ORDERS_ALLOW_LOCAL !== "1", sameSite: "lax", path: "/", maxAge: MAX_AGE });
+    res.cookies.set(COOKIE, value, { httpOnly: true, secure: !LOCAL_TEST_MODE, sameSite: "lax", path: "/", maxAge: MAX_AGE });
     return res;
   } catch (err) {
     console.error("Sign-in failed:", err);
