@@ -3,6 +3,7 @@ import { listOrders } from "@/lib/admin-orders";
 import { customersFrom } from "@/lib/customers";
 import { Problem } from "@/components/admin/Widgets";
 import { CustomerList } from "@/components/admin/CustomerList";
+import { Freshness } from "@/components/admin/Pending";
 
 export default async function Customers() {
   await requireAdmin();
@@ -14,6 +15,7 @@ export default async function Customers() {
   return (
     <>
       {title}
+      <Freshness at={result.readAt} />
       <CustomerList rows={rows} />
     </>
   );

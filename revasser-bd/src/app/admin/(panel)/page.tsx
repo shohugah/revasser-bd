@@ -3,6 +3,7 @@ import { requireAdmin } from "@/lib/admin";
 import { getReport } from "@/lib/report";
 import { between, dayLabel, lastDays, orderDay, salesSeries, statusCounts, statusName, stockAlerts, taka, totals } from "@/lib/stats";
 import { BarList, Box, Empty, Problem, SalesChart, Stat } from "@/components/admin/Widgets";
+import { Freshness } from "@/components/admin/Pending";
 
 export default async function Dashboard() {
   await requireAdmin();
@@ -25,6 +26,7 @@ export default async function Dashboard() {
   return (
     <>
       {title}
+      <Freshness at={result.readAt} />
       <div className="mt-4 grid grid-cols-2 gap-3 xl:grid-cols-4">
         <Stat label="Sales today" value={taka(today.sales)} note={count(today.orders)} />
         <Stat label="Last 7 days" value={taka(week.sales)} note={count(week.orders)} />

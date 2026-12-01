@@ -5,6 +5,7 @@ import { callOrderSheet, clean, newOrderNo, ordersReady } from "@/lib/orders";
 import { priceBag } from "@/lib/bag";
 import { checkCoupon } from "@/lib/coupon";
 import { currentUser } from "@/lib/session";
+import { forgetAdminSheet } from "@/lib/admin-sheet";
 
 export const dynamic = "force-dynamic";
 
@@ -106,6 +107,9 @@ export async function POST(req: NextRequest) {
   } catch (err) {
     console.error("Order not saved:", err);
     return fail("We could not place your order just now. Nothing was charged. Please try again in a minute.", 502);
+  } finally {
+    // The new order and stock show in the admin area straight away.
+    forgetAdminSheet();
   }
 
   return NextResponse.json({ orderNo, subtotal, delivery, discount, total });

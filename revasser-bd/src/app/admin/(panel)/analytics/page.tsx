@@ -3,7 +3,7 @@ import { requireAdmin } from "@/lib/admin";
 import { getReport } from "@/lib/report";
 import { bestSellers, between, countBy, isSale, lastDays, salesSeries, statusCounts, taka, totals } from "@/lib/stats";
 import { BarList, Box, Problem, SalesChart, Stat } from "@/components/admin/Widgets";
-import { Pending } from "@/components/admin/Pending";
+import { Freshness, Pending } from "@/components/admin/Pending";
 
 const RANGES = [
   { id: "7", name: "7 days" },
@@ -29,6 +29,7 @@ export default async function Analytics({ searchParams }: { searchParams: Promis
   return (
     <>
       {title}
+      <Freshness at={result.readAt} />
       <nav aria-label="Period" className="mt-4 flex flex-wrap gap-2">
         {RANGES.map((r) => (
           <Link key={r.id} href={`/admin/analytics?range=${r.id}`} aria-current={r.id === id ? "page" : undefined} className={`flex min-h-10 items-center border px-4 text-sm ${r.id === id ? "border-[#2271b1] bg-[#2271b1] text-white" : "border-[#c3c4c7] bg-white text-[#2271b1]"}`}>

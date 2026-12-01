@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { currentAdmin, tooMany } from "@/lib/admin";
 import { saveProduct } from "@/lib/admin-products";
+import { forgetAdminSheet } from "@/lib/admin-sheet";
 import { FIELDS, problemWith, type Field, type SheetProduct } from "@/lib/product-edit";
 
 export const dynamic = "force-dynamic";
@@ -28,7 +29,8 @@ export async function POST(req: NextRequest) {
   if (problem) return fail(problem, 400);
 
   try {
-    const result = await saveProduct(id, expected, changes, admin.email);
+    // Forgotten even if the reply is lost: the sheet may have changed.
+    const result = await saveProduct(id, expected, changes, admin.email).finally(forgetAdminSheet);
     if (!result.ok) return fail(result.error, result.status, { product: result.product });
     // Show the new price and stock on the shop straight away.
     revalidateTag("products-sheet");

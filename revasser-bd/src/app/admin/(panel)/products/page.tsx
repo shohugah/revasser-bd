@@ -5,10 +5,12 @@ import { listProducts } from "@/lib/admin-products";
 import { getContent } from "@/lib/content";
 import { Problem } from "@/components/admin/Widgets";
 import { ProductEditor } from "@/components/admin/ProductEditor";
+import { Freshness } from "@/components/admin/Pending";
 
 export default async function Products() {
   await requireAdmin();
-  const result = await listProducts();
+  // The sheet and the list of product files are read at the same time.
+  const [result, files] = await Promise.all([listProducts(), githubReady() ? listFolder("content/products").catch(() => []) : []]);
   const title = <h1 className="text-2xl [font-family:inherit]">Products</h1>;
   if ("problem" in result) return <>{title}<Problem text={result.problem} /></>;
 
@@ -21,7 +23,7 @@ export default async function Products() {
   }));
   // Product files that have no row in the list, for example ones hidden from the start.
   const listed = new Set(rows.map((r) => r.id));
-  const others = githubReady() ? await listFolder("content/products").then((n) => n.map((x) => x.replace(/\.json$/, "")).filter((x) => !listed.has(x))).catch(() => []) : [];
+  const others = files.map((x) => x.replace(/\.json$/, "")).filter((x) => !listed.has(x));
   return (
     <>
       <div className="flex flex-wrap items-center gap-3">
@@ -29,6 +31,7 @@ export default async function Products() {
         <Link href="/admin/products/new" className="flex min-h-10 items-center border border-[#2271b1] bg-white px-3 text-sm text-[#2271b1]">Add product</Link>
       </div>
       <p className="mt-1 text-sm text-[#50575e]">Price and stock are saved in your sheet at once. Photos and details take about 2–3 minutes to appear.</p>
+      <Freshness at={result.readAt} />
       <ProductEditor rows={rows} />
       {others.length > 0 && (
         <details className="mt-4 text-sm">
