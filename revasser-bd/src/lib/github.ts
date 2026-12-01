@@ -1,11 +1,12 @@
 import "server-only";
+import { LOCAL_TEST_MODE } from "./local-test";
 
 // Product words and photos live in this repository. The admin saves them as one commit, and
 // Vercel rebuilds the site. The access key stays on the server.
 const TOKEN = process.env.GITHUB_TOKEN?.trim() ?? "";
 const REPO = "shohugah/revasser-bd";
 const FOLDER = "revasser-bd";
-const LOCAL = process.env.ORDERS_ALLOW_LOCAL === "1" ? process.env.GITHUB_API_URL?.trim() : "";
+const LOCAL = LOCAL_TEST_MODE ? process.env.GITHUB_API_URL?.trim() : "";
 const API = LOCAL?.startsWith("http://127.0.0.1:") ? LOCAL : "https://api.github.com";
 /** The live site writes to main; a test copy writes only to its own branch. */
 const BRANCH = process.env.VERCEL_ENV === "production" ? "main" : (process.env.VERCEL_GIT_COMMIT_REF ?? "").trim();

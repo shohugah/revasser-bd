@@ -1,6 +1,7 @@
 import "server-only";
 import crypto from "crypto";
 import { cookies } from "next/headers";
+import { LOCAL_TEST_MODE } from "./local-test";
 
 // Sign-in with Google: the browser gets an ID token from Google, we verify it here and
 // keep a signed, HttpOnly cookie. No passwords and no client secret are involved.
@@ -9,13 +10,15 @@ export interface User { email: string; name: string }
 export const COOKIE = "rv_session";
 export const MAX_AGE = 60 * 60 * 24 * 30;
 
-const LOCAL = process.env.ORDERS_ALLOW_LOCAL === "1";
+const LOCAL = LOCAL_TEST_MODE;
 // Tests point this at stand-in keys on this computer. It is ignored unless ORDERS_ALLOW_LOCAL=1.
 const CERTS = (LOCAL && process.env.GOOGLE_CERTS_URL) || "https://www.googleapis.com/oauth2/v3/certs";
 
-// Derived from the order secret, so there is no extra setting to manage.
+// SESSION_SECRET (a Vercel setting) keeps shoppers' sign-in apart from the order secret. Without it
+// the order secret is used, as before.
 const key = () => {
-  const secret = process.env.ORDERS_SECRET?.trim() ?? "";
+  const own = process.env.SESSION_SECRET?.trim() ?? "";
+  const secret = own.length >= 32 ? own : process.env.ORDERS_SECRET?.trim() ?? "";
   return secret.length >= 32 ? crypto.createHmac("sha256", secret).update("revasser-session-v1").digest() : null;
 };
 const sign = (data: string, k: Buffer) => crypto.createHmac("sha256", k).update(data).digest("base64url");
