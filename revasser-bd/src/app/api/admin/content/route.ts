@@ -1,5 +1,6 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse, after } from "next/server";
 import { currentAdmin, tooMany } from "@/lib/admin";
+import { changedNames, logActivity } from "@/lib/activity";
 import { saveArea } from "@/lib/admin-home";
 import { MAX_REQUEST_BYTES } from "@/lib/catalog-edit";
 import { areaFor } from "@/lib/home-edit";
@@ -29,5 +30,6 @@ export async function POST(req: NextRequest) {
 
   const result = await saveArea(area as string, expected as never, next as never, uploads as never);
   if (!result.ok) return fail(result.error, result.status);
+  after(() => logActivity(admin.email, `Home page: ${String(area)}`, changedNames(expected, next)));
   return NextResponse.json(result);
 }

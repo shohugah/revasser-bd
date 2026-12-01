@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { toWhatsAppNumber } from "@/lib/whatsapp";
 import { callOrderSheet, clean, ordersReady } from "@/lib/orders";
+import { fromOtherSite, publicTooMany, visitorId } from "@/lib/limits";
 
 export const dynamic = "force-dynamic";
 
@@ -31,6 +32,8 @@ const NOT_FOUND = "We could not find an order with that number and mobile.";
 // POST, not GET, so the mobile number never sits in a URL or a log.
 export async function POST(req: NextRequest) {
   if (!ordersReady()) return NextResponse.json({ error: "Order tracking is being set up. Please try again soon." }, { status: 503 });
+  if (fromOtherSite(req)) return NextResponse.json({ error: "Not allowed." }, { status: 403 });
+  if (publicTooMany(`track:${visitorId(req)}`, 20)) return NextResponse.json({ error: "Too many tries. Please wait a few minutes." }, { status: 429 });
   let body: Record<string, unknown>;
   try {
     body = await req.json();

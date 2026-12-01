@@ -1,4 +1,5 @@
 import "server-only";
+import { LOCAL_TEST_MODE } from "./local-test";
 
 // Orders are stored in the owner's Google Sheet through a small Apps Script (see order-sheet/Code.gs).
 // Both values are set in Vercel → Settings → Environment Variables. The secret never reaches the browser.
@@ -6,7 +7,7 @@ const SCRIPT_URL = process.env.ORDERS_SCRIPT_URL?.trim() ?? "";
 const SECRET = process.env.ORDERS_SECRET?.trim() ?? "";
 
 // ORDERS_ALLOW_LOCAL lets the test suite point at a stand-in sheet on this computer. Never set it on Vercel.
-const LOCAL_TEST = process.env.ORDERS_ALLOW_LOCAL === "1" && SCRIPT_URL.startsWith("http://127.0.0.1:");
+const LOCAL_TEST = LOCAL_TEST_MODE && SCRIPT_URL.startsWith("http://127.0.0.1:");
 
 export const ordersReady = () => (SCRIPT_URL.startsWith("https://script.google.com/") || LOCAL_TEST) && SECRET.length >= 32;
 

@@ -15,8 +15,11 @@ const allowed = () =>
 export const isAdminEmail = (email: string) => allowed().includes(email.toLowerCase());
 export const adminReady = () => allowed().length > 0 && !!key();
 
+// ADMIN_SESSION_SECRET (a Vercel setting) keeps the admin sign-in apart from the order secret.
+// Without it the order secret is used, as before.
 function key() {
-  const secret = process.env.ORDERS_SECRET?.trim() ?? "";
+  const own = process.env.ADMIN_SESSION_SECRET?.trim() ?? "";
+  const secret = own.length >= 32 ? own : process.env.ORDERS_SECRET?.trim() ?? "";
   return secret.length >= 32 ? crypto.createHmac("sha256", secret).update("revasser-admin-v1").digest() : null;
 }
 const sign = (data: string, k: Buffer) => crypto.createHmac("sha256", k).update(data).digest("base64url");
@@ -49,7 +52,7 @@ export async function requireAdmin(): Promise<User> {
 const hits = new Map<string, { count: number; reset: number }>();
 export function tooMany(id: string, limit = 10, windowMs = 10 * 60_000) {
   const now = Date.now();
-  if (hits.size > 5000) hits.clear();
+  if (hits.size > 5000) for (const [key, h] of hits) if (h.reset < now) hits.delete(key);
   const h = hits.get(id);
   if (!h || h.reset < now) {
     hits.set(id, { count: 1, reset: now + windowMs });

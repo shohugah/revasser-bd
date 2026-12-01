@@ -1,4 +1,4 @@
-import { BarChart3, FileText, LayoutDashboard, Package, Percent, Search, Settings, ShoppingCart, Star, Users } from "lucide-react";
+import { BarChart3, History, FileText, LayoutDashboard, Package, Percent, Search, Settings, ShoppingCart, Star, Users } from "lucide-react";
 
 export const SECTIONS = [
   { slug: "", name: "Dashboard", icon: LayoutDashboard, stage: 2, about: "Sales, order statuses and low stock at a glance." },
@@ -10,5 +10,6 @@ export const SECTIONS = [
   { slug: "analytics", name: "Analytics", icon: BarChart3, stage: 2, about: "Sales charts and best sellers." },
   { slug: "content", name: "Website Content", icon: FileText, stage: 6, about: "Home page and policy pages." },
   { slug: "seo", name: "SEO", icon: Search, stage: 6, about: "Titles and descriptions for Google and sharing." },
+  { slug: "activity", name: "Activity", icon: History, stage: 7, about: "Who changed what, and when." },
   { slug: "settings", name: "Settings", icon: Settings, stage: 6, about: "Delivery fees, payments and shop details." },
 ];
