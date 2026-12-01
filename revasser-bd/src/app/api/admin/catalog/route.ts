@@ -1,6 +1,7 @@
 import crypto from "crypto";
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse, after } from "next/server";
 import { currentAdmin, tooMany } from "@/lib/admin";
+import { logActivity } from "@/lib/activity";
 import { getContent } from "@/lib/content";
 import { commit, githubReady, GitHubError, listFolder, readFile, type Change } from "@/lib/github";
 import { draftFrom, draftProblem, ID_PATTERN, MAX_PHOTO_BYTES, MAX_REQUEST_BYTES, slugFor, type ProductDraft } from "@/lib/catalog-edit";
@@ -47,6 +48,7 @@ export async function POST(req: NextRequest) {
       const name = String(JSON.parse(current.text).name ?? "");
       if (body.confirm?.trim() !== name.trim()) return fail("Type the product name exactly to delete it.", 400);
       await commit(`Admin: delete product ${id}`, [{ path: file(id), content: null }], unchanged);
+      after(() => logActivity(admin.email, `Product page: ${id}`, "Deleted product page"));
       return NextResponse.json({ ok: true, id });
     }
     if (action !== "save") return fail("Please reload the page and try again.", 400);
@@ -102,6 +104,7 @@ export async function POST(req: NextRequest) {
     };
     changes.push({ path: file(id), content: Buffer.from(`${JSON.stringify(next, null, 2)}\n`) });
     await commit(`Admin: ${current ? "update" : "add"} product ${id}`, changes, unchanged);
+    after(() => logActivity(admin.email, `Product page: ${id}`, current ? "Updated photos and details" : "Added product"));
     return NextResponse.json({ ok: true, id });
   } catch (err) {
     if (err instanceof Stale) return fail(CHANGED, 409);
