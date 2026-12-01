@@ -64,13 +64,15 @@ function doPost(e) {
   const secret = PropertiesService.getScriptProperties().getProperty('SECRET');
   if (!secret || body.secret !== secret) return reply_({ error: 'forbidden' });
   // Admin dashboard actions need the second secret as well.
-  if (['report', 'admin_products', 'update_product', 'admin_orders', 'update_order', 'admin_coupons', 'save_coupon'].indexOf(body.action) >= 0) {
+  if (['report', 'admin_products', 'update_product', 'admin_orders', 'update_order', 'admin_coupons', 'save_coupon', 'log', 'admin_activity'].indexOf(body.action) >= 0) {
     const admin = PropertiesService.getScriptProperties().getProperty('ADMIN_SECRET');
     if (!admin || body.admin !== admin) return reply_({ error: 'admin forbidden' });
     if (body.action === 'report') return reply_(report_());
     if (body.action === 'admin_products') return reply_(adminProducts_());
     if (body.action === 'admin_orders') return reply_(adminOrders_());
     if (body.action === 'admin_coupons') return reply_(adminCoupons_());
+    if (body.action === 'admin_activity') return reply_(adminActivity_());
+    if (body.action === 'log') return reply_(log_(String(body.by || ''), String(body.subject || ''), String(body.field || ''), String(body.oldValue || ''), String(body.newValue || '')));
     if (body.action === 'save_coupon') return reply_(saveCoupon_(String(body.code || ''), body.expected || null, body.next || {}, String(body.by || '')));
     if (body.action === 'update_order') return reply_(updateOrder_(String(body.orderNo || ''), body.expected || {}, body.changes || {}, String(body.stock || ''), String(body.by || '')));
     return reply_(updateProduct_(String(body.id || ''), body.expected || {}, body.changes || {}, String(body.by || '')));
@@ -88,6 +90,9 @@ function create_(o) {
   lock.waitLock(20000);
   try {
     const lines = Array.isArray(o.lines) ? o.lines : [];
+    // Firm limits against flooding, checked under the lock before anything is changed.
+    const busy = tooManyOrders_(o.phone);
+    if (busy) return busy;
     // Final word on stock: the sheet, under the lock, so two customers cannot buy the last piece.
     const short = shortOfStock_(lines);
     if (short) return short;
@@ -150,6 +155,37 @@ function create_(o) {
     console.error('Order email failed: ' + err);
   }
   return { ok: true };
+}
+
+/**
+ * Stops a script from flooding the sheet with fake orders. Counts the last hour of orders: at most
+ * MAX_ORDERS_PER_MOBILE_HOUR (default 3) from one mobile and MAX_ORDERS_PER_HOUR (default 60) in all.
+ * Both numbers can be changed under Project Settings > Script Properties.
+ */
+function tooManyOrders_(phone) {
+  const props = PropertiesService.getScriptProperties();
+  const number = (name, fallback) => { const n = Number(props.getProperty(name)); return n > 0 ? n : fallback; };
+  const perMobile = number('MAX_ORDERS_PER_MOBILE_HOUR', 3);
+  const overall = number('MAX_ORDERS_PER_HOUR', 60);
+  const sheet = ordersTab_();
+  const rows = sheet.getLastRow() - 1;
+  if (rows < 1) return null;
+  const col = columns_(sheet);
+  if (col['Date'] === undefined || col['Mobile'] === undefined) return null;
+  const first = Math.max(2, sheet.getLastRow() - 299);
+  const values = sheet.getRange(first, 1, sheet.getLastRow() - first + 1, sheet.getLastColumn()).getValues();
+  const since = Date.now() - 3600000;
+  const digits = (v) => String(v).replace(/\D/g, '');
+  const mine = digits(phone);
+  let all = 0;
+  let same = 0;
+  values.forEach((r) => {
+    const when = r[col['Date']] instanceof Date ? r[col['Date']].getTime() : new Date(String(r[col['Date']])).getTime();
+    if (!(when >= since)) return;
+    all++;
+    if (mine && digits(r[col['Mobile']]) === mine) same++;
+  });
+  return same >= perMobile || all >= overall ? { error: 'limit' } : null;
 }
 
 /** Returns an error when a counted piece has fewer left than ordered (pre-orders are never short). */
@@ -556,6 +592,31 @@ function activityTab_() {
     sheet.setFrozenRows(1);
   }
   return sheet;
+}
+
+/** Adds one line to the Activity tab for a change made outside the sheet (website words, photos, settings). */
+function log_(by, subject, field, oldValue, newValue) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const cut = (v) => text_(String(v).slice(0, 300));
+    activityTab_().appendRow([new Date(), cut(by), cut(subject), cut(field), cut(oldValue), cut(newValue)]);
+    return { ok: true };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/** The 200 newest Activity lines for the admin Activity screen. Only reads. */
+function adminActivity_() {
+  const sheet = SpreadsheetApp.getActive().getSheetByName('Activity');
+  if (!sheet || sheet.getLastRow() < 2) return { ok: true, activity: [] };
+  const first = Math.max(2, sheet.getLastRow() - 199);
+  const when = (v) => { const d = Object.prototype.toString.call(v) === '[object Date]' ? v : new Date(String(v)); return isNaN(d.getTime()) ? '' : d.toISOString(); };
+  const rows = sheet.getRange(first, 1, sheet.getLastRow() - first + 1, 6).getValues().map((r) => ({
+    date: when(r[0]), admin: String(r[1]), subject: String(r[2]), field: String(r[3]), oldValue: String(r[4]), newValue: String(r[5]),
+  }));
+  return { ok: true, activity: rows.reverse() };
 }
 
 /** For the admin Orders screens, which need the customer's details. Only reads. */
