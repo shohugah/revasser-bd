@@ -1,5 +1,6 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse, after } from "next/server";
 import { currentAdmin, tooMany } from "@/lib/admin";
+import { changedNames, logActivity } from "@/lib/activity";
 import { saveReviews } from "@/lib/admin-reviews";
 import { ID_PATTERN } from "@/lib/catalog-edit";
 import { HOME } from "@/lib/review-edit";
@@ -29,5 +30,6 @@ export async function POST(req: NextRequest) {
 
   const result = await saveReviews(target, expected as never, next as never);
   if (!result.ok) return fail(result.error, result.status, { reviews: result.reviews });
+  after(() => logActivity(admin.email, `Reviews: ${target}`, "Reviews saved"));
   return NextResponse.json(result);
 }
