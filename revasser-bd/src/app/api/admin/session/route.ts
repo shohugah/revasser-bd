@@ -1,5 +1,7 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse, after } from "next/server";
+import { logActivity } from "@/lib/activity";
 import { getContent } from "@/lib/content";
+import { LOCAL_TEST_MODE } from "@/lib/local-test";
 import { ADMIN_COOKIE, ADMIN_MAX_AGE, adminReady, adminSessionValue, tooMany } from "@/lib/admin";
 import { verifyGoogleToken } from "@/lib/session";
 
@@ -10,7 +12,7 @@ const sameSite = (req: NextRequest) => {
   return !!origin && new URL(origin).host === req.headers.get("host");
 };
 const fail = (error: string, status: number) => NextResponse.json({ error }, { status });
-const options = { httpOnly: true, secure: process.env.ORDERS_ALLOW_LOCAL !== "1", sameSite: "strict" as const, path: "/" };
+const options = { httpOnly: true, secure: !LOCAL_TEST_MODE, sameSite: "strict" as const, path: "/" };
 
 export async function POST(req: NextRequest) {
   if (!sameSite(req)) return fail("Not allowed.", 403);
@@ -31,6 +33,7 @@ export async function POST(req: NextRequest) {
     }
     const res = NextResponse.json({ ok: true });
     res.cookies.set(ADMIN_COOKIE, value, { ...options, maxAge: ADMIN_MAX_AGE });
+    after(() => logActivity(user.email, "Admin", "Signed in"));
     return res;
   } catch (err) {
     console.error("Admin sign-in failed:", err);
