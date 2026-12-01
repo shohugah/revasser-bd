@@ -6,6 +6,7 @@ import { priceBag } from "@/lib/bag";
 import { checkCoupon } from "@/lib/coupon";
 import { currentUser } from "@/lib/session";
 import { forgetAdminSheet } from "@/lib/admin-sheet";
+import { fromOtherSite, publicTooMany, visitorId } from "@/lib/limits";
 
 export const dynamic = "force-dynamic";
 
@@ -13,6 +14,9 @@ const fail = (error: string, status = 400) => NextResponse.json({ error }, { sta
 
 export async function POST(req: NextRequest) {
   if (!ordersReady()) return fail("Online ordering is being set up. Please try again soon.", 503);
+  if (fromOtherSite(req)) return fail("Please place your order from the Revasser website.", 403);
+  // Generous, because many phones share one address; the order sheet holds the firm limits.
+  if (publicTooMany(`order:${visitorId(req)}`, 12)) return fail("Too many orders from this connection just now. Please wait a few minutes, or order on WhatsApp.", 429);
 
   let body: Record<string, unknown>;
   try {
@@ -103,6 +107,7 @@ export async function POST(req: NextRequest) {
       const name = String((saved as { name?: unknown }).name || "A piece");
       return fail(left > 0 ? `Only ${left} ${name} left. Please lower the quantity.` : `${name} has just sold out. Please remove it to continue.`, 409);
     }
+    if (saved.error === "limit") return fail("We are receiving many orders right now. Please wait a few minutes and try again, or order on WhatsApp.", 429);
     if (!saved.ok) throw new Error(saved.error || "Order sheet refused the order");
   } catch (err) {
     console.error("Order not saved:", err);
