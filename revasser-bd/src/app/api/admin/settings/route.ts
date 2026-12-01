@@ -1,5 +1,6 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse, after } from "next/server";
 import { currentAdmin, tooMany } from "@/lib/admin";
+import { changedNames, logActivity } from "@/lib/activity";
 import { saveSettings } from "@/lib/admin-settings";
 
 export const dynamic = "force-dynamic";
@@ -27,5 +28,6 @@ export async function POST(req: NextRequest) {
 
   const result = await saveSettings(expected as never, next as never, confirm as never);
   if (!result.ok) return fail(result.error, result.status, { settings: result.settings });
+  after(() => logActivity(admin.email, "Settings", changedNames(expected, next)));
   return NextResponse.json(result);
 }
