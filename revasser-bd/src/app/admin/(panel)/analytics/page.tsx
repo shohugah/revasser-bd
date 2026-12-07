@@ -4,6 +4,7 @@ import { getReport } from "@/lib/report";
 import { bestSellers, between, countBy, isSale, lastDays, salesSeries, statusCounts, taka, totals } from "@/lib/stats";
 import { BarList, Box, Problem, SalesChart, Stat } from "@/components/admin/Widgets";
 import { Freshness, Pending } from "@/components/admin/Pending";
+import { chip, chips } from "@/components/admin/ui";
 
 const RANGES = [
   { id: "7", name: "7 days" },
@@ -17,7 +18,7 @@ export default async function Analytics({ searchParams }: { searchParams: Promis
   const asked = (await searchParams).range;
   const id = RANGES.find((r) => r.id === asked)?.id ?? "30";
   const result = await getReport();
-  const title = <h1 className="text-2xl [font-family:inherit]">Analytics</h1>;
+  const title = <h1 className="text-adm-title font-semibold">Analytics</h1>;
   if ("problem" in result) return <>{title}<Problem text={result.problem} /></>;
 
   const now = Date.now();
@@ -30,9 +31,9 @@ export default async function Analytics({ searchParams }: { searchParams: Promis
     <>
       {title}
       <Freshness at={result.readAt} />
-      <nav aria-label="Period" className="mt-4 flex flex-wrap gap-2">
+      <nav aria-label="Period" className={`mt-4 ${chips}`}>
         {RANGES.map((r) => (
-          <Link key={r.id} href={`/admin/analytics?range=${r.id}`} aria-current={r.id === id ? "page" : undefined} className={`flex min-h-10 items-center border px-4 text-sm ${r.id === id ? "border-[#2271b1] bg-[#2271b1] text-white" : "border-[#c3c4c7] bg-white text-[#2271b1]"}`}>
+          <Link key={r.id} href={`/admin/analytics?range=${r.id}`} aria-current={r.id === id ? "page" : undefined} className={chip(r.id === id)}>
             {r.name}
             <Pending />
           </Link>
