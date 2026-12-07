@@ -9,7 +9,7 @@ import { Freshness } from "@/components/admin/Pending";
 import { secondary } from "@/components/admin/ui";
 
 export default async function Products() {
-  await requireAdmin();
+  await requireAdmin("products");
   // The sheet and the list of product files are read at the same time.
   const [result, files] = await Promise.all([listProducts(), githubReady() ? listFolder("content/products").catch(() => []) : []]);
   const title = <h1 className="text-adm-title font-semibold">Products</h1>;

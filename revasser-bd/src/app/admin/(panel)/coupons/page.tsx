@@ -7,7 +7,7 @@ import { CouponList } from "@/components/admin/CouponList";
 import { Freshness } from "@/components/admin/Pending";
 
 export default async function Coupons() {
-  await requireAdmin();
+  await requireAdmin("owner");
   const [result, orders] = await Promise.all([listCoupons(), listOrders()]);
   const title = <h1 className="text-adm-title font-semibold">Coupons</h1>;
   if ("problem" in result) return <>{title}<Problem text={result.problem} /></>;

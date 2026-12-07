@@ -8,9 +8,9 @@ import { shrink } from "./shrink";
 import { dangerSolid, input, primary, secondary } from "@/components/admin/ui";
 
 
-type Props = { id: string | null; sha: string; start: ProductDraft; categories: { slug: string; name: string }[] };
+type Props = { id: string | null; sha: string; start: ProductDraft; categories: { slug: string; name: string }[]; mayDelete?: boolean };
 
-export function ProductForm({ id, sha, start, categories }: Props) {
+export function ProductForm({ id, sha, start, categories, mayDelete = false }: Props) {
   const [draft, setDraft] = useState(start);
   const [details, setDetails] = useState(start.details.join("\n"));
   const [sizes, setSizes] = useState(start.sizes.join(", "));
@@ -149,7 +149,7 @@ export function ProductForm({ id, sha, start, categories }: Props) {
         <Link href="/admin/products" className={`${secondary} flex items-center`}>Cancel</Link>
       </div>
 
-      {id && (
+      {id && mayDelete && (
         <details className="rounded-card border border-adm-line bg-adm-surface shadow-card p-4 text-sm">
           <summary className="cursor-pointer text-adm-bad">Delete this product permanently</summary>
           <p className="mt-3">Usually it is better to untick “Show on website”. Deleting removes the product’s page and words. Type <strong>{start.name}</strong> to confirm.</p>

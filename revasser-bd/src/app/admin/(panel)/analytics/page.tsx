@@ -14,7 +14,7 @@ const RANGES = [
 ];
 
 export default async function Analytics({ searchParams }: { searchParams: Promise<{ range?: string | string[] }> }) {
-  await requireAdmin();
+  await requireAdmin("owner");
   const asked = (await searchParams).range;
   const id = RANGES.find((r) => r.id === asked)?.id ?? "30";
   const result = await getReport();

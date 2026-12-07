@@ -7,7 +7,7 @@ import { ContentForm } from "@/components/admin/ContentForm";
 import { ContentTabs } from "@/components/admin/ContentTabs";
 
 export default async function Content({ searchParams }: { searchParams: Promise<{ area?: string | string[] }> }) {
-  await requireAdmin();
+  await requireAdmin("website");
   const wanted = (await searchParams).area ?? AREAS[0].id;
   const area = typeof wanted === "string" ? areaFor(wanted) : undefined;
   if (!area) notFound();

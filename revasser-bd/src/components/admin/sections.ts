@@ -1,15 +1,19 @@
-import { BarChart3, History, FileText, LayoutDashboard, Package, Percent, Search, Settings, ShoppingCart, Star, Users } from "lucide-react";
+import { BarChart3, Boxes, History, FileText, Images, LayoutDashboard, Package, Percent, Search, Settings, ShoppingCart, Star, Users } from "lucide-react";
+import type { Area } from "@/lib/roles";
 
-export const SECTIONS = [
-  { slug: "", name: "Dashboard", icon: LayoutDashboard, stage: 2, about: "Sales, order statuses and low stock at a glance." },
-  { slug: "products", name: "Products", icon: Package, stage: 3, about: "Add, edit and hide products, upload photos, set prices and stock." },
-  { slug: "orders", name: "Orders", icon: ShoppingCart, stage: 4, about: "See orders and change their status." },
-  { slug: "customers", name: "Customers", icon: Users, stage: 5, about: "Customers built from your orders." },
-  { slug: "coupons", name: "Coupons", icon: Percent, stage: 5, about: "Create and switch off discount codes." },
-  { slug: "reviews", name: "Reviews", icon: Star, stage: 5, about: "Add, edit and remove customer reviews." },
-  { slug: "analytics", name: "Analytics", icon: BarChart3, stage: 2, about: "Sales charts and best sellers." },
-  { slug: "content", name: "Website Content", icon: FileText, stage: 6, about: "Home page and policy pages." },
-  { slug: "seo", name: "SEO", icon: Search, stage: 6, about: "Titles and descriptions for Google and sharing." },
-  { slug: "activity", name: "Activity", icon: History, stage: 7, about: "Who changed what, and when." },
-  { slug: "settings", name: "Settings", icon: Settings, stage: 6, about: "Delivery fees, payments and shop details." },
+// `area` says who sees the item. The screen and its save route check it again on the server.
+export const SECTIONS: { slug: string; name: string; icon: typeof Package; area: Area; stage: number; about: string }[] = [
+  { slug: "", name: "Dashboard", icon: LayoutDashboard, area: "any", stage: 2, about: "Sales, order statuses and low stock at a glance." },
+  { slug: "products", name: "Products", icon: Package, area: "products", stage: 3, about: "Add, edit and hide products, upload photos, set prices and stock." },
+  { slug: "stock", name: "Stock", icon: Boxes, area: "stock", stage: 8, about: "What is left of every piece." },
+  { slug: "orders", name: "Orders", icon: ShoppingCart, area: "orders", stage: 4, about: "See orders and change their status." },
+  { slug: "customers", name: "Customers", icon: Users, area: "orders", stage: 5, about: "Customers built from your orders." },
+  { slug: "coupons", name: "Coupons", icon: Percent, area: "owner", stage: 5, about: "Create and switch off discount codes." },
+  { slug: "reviews", name: "Reviews", icon: Star, area: "website", stage: 5, about: "Add, edit and remove customer reviews." },
+  { slug: "analytics", name: "Analytics", icon: BarChart3, area: "owner", stage: 2, about: "Sales charts and best sellers." },
+  { slug: "content", name: "Website Content", icon: FileText, area: "website", stage: 6, about: "Home page and policy pages." },
+  { slug: "media", name: "Photos", icon: Images, area: "website", stage: 8, about: "Every photo on the shop and where it is used." },
+  { slug: "seo", name: "SEO", icon: Search, area: "website", stage: 6, about: "Titles and descriptions for Google and sharing." },
+  { slug: "activity", name: "Activity", icon: History, area: "owner", stage: 7, about: "Who changed what, and when." },
+  { slug: "settings", name: "Settings", icon: Settings, area: "owner", stage: 6, about: "Delivery fees, payments and shop details." },
 ];

@@ -6,7 +6,7 @@ import { OrderDetail } from "@/components/admin/OrderDetail";
 import { Freshness } from "@/components/admin/Pending";
 
 export default async function Order({ params }: { params: Promise<{ orderNo: string }> }) {
-  await requireAdmin();
+  await requireAdmin("orders");
   const orderNo = decodeURIComponent((await params).orderNo);
   const result = await listOrders();
   const back = <p className="print:hidden"><Link href="/admin/orders" className="inline-block py-2 text-sm text-adm-brand underline">All orders</Link></p>;

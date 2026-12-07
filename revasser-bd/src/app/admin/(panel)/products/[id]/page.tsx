@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/admin";
+import { can } from "@/lib/roles";
 import { getContent } from "@/lib/content";
 import { githubReady, readFile } from "@/lib/github";
 import { draftFrom, ID_PATTERN } from "@/lib/catalog-edit";
@@ -7,7 +8,7 @@ import { ProductForm } from "@/components/admin/ProductForm";
 import { Problem } from "@/components/admin/Widgets";
 
 export default async function EditProduct({ params }: { params: Promise<{ id: string }> }) {
-  await requireAdmin();
+  const admin = await requireAdmin("products");
   const id = decodeURIComponent((await params).id);
   if (!ID_PATTERN.test(id)) notFound();
   const title = <h1 className="text-adm-title font-semibold">Photos and details</h1>;
@@ -28,7 +29,7 @@ export default async function EditProduct({ params }: { params: Promise<{ id: st
     <>
       {title}
       <p className="mt-1 text-sm text-adm-muted">Price and stock are changed on the Products list.</p>
-      <ProductForm key={found.sha} id={id} sha={found.sha} start={draft} categories={categories} />
+      <ProductForm mayDelete={can(admin.roles, "owner")} key={found.sha} id={id} sha={found.sha} start={draft} categories={categories} />
     </>
   );
 }

@@ -9,7 +9,7 @@ import { ContentTabs } from "@/components/admin/ContentTabs";
 import { PolicyForm } from "@/components/admin/PolicyForm";
 
 export default async function Policies({ searchParams }: { searchParams: Promise<{ page?: string | string[] }> }) {
-  await requireAdmin();
+  await requireAdmin("website");
   const wanted = (await searchParams).page ?? POLICIES[0].id;
   if (!isPolicy(wanted)) notFound();
   const result = await readPolicy(wanted);

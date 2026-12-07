@@ -15,7 +15,7 @@ const heading = `mb-2 ${ui_heading}`;
 const button = secondary;
 
 export default async function CustomerPage({ params }: { params: Promise<{ id: string }> }) {
-  await requireAdmin();
+  await requireAdmin("orders");
   const id = decodeURIComponent((await params).id);
   const result = await listOrders();
   const back = <p><Link href="/admin/customers" className="inline-block py-2 text-sm text-adm-brand underline">All customers</Link></p>;

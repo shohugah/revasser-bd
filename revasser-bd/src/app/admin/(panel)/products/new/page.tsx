@@ -6,7 +6,7 @@ import { ProductForm } from "@/components/admin/ProductForm";
 import { Problem } from "@/components/admin/Widgets";
 
 export default async function NewProduct() {
-  await requireAdmin();
+  await requireAdmin("products");
   const categories = getContent().categories.map((c) => ({ slug: c.slug, name: c.name }));
   return (
     <>
