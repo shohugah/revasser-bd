@@ -10,7 +10,7 @@ export default async function NewProduct() {
   const categories = getContent().categories.map((c) => ({ slug: c.slug, name: c.name }));
   return (
     <>
-      <h1 className="text-2xl [font-family:inherit]">Add product</h1>
+      <h1 className="text-adm-title font-semibold">Add product</h1>
       {githubReady() ? <ProductForm id={null} sha="" start={emptyDraft} categories={categories} /> : <Problem text="Adding products is not set up yet. Add GITHUB_TOKEN in Vercel, then deploy again." />}
     </>
   );
