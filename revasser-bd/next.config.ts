@@ -1,4 +1,20 @@
+import fs from "fs";
 import type { NextConfig } from "next";
+
+// Redirects added in the admin (SEO). Checked again here, so a damaged or unsafe entry is skipped
+// instead of breaking the shop.
+function savedRedirects() {
+  try {
+    const list = JSON.parse(fs.readFileSync("content/redirects.json", "utf8"));
+    const plain = (p: unknown): p is string => typeof p === "string" && p.length <= 200 && /^\/(?:[A-Za-z0-9_-]+(?:\/[A-Za-z0-9_-]+)*)?$/.test(p);
+    const safe = (Array.isArray(list) ? list : []).filter((r) => r && plain(r.from) && plain(r.to) && r.from !== "/" && r.from !== r.to && !/^\/(admin|api|_next|brand|uploads)(\/|$)/.test(r.from));
+    const sources = new Set(safe.map((r) => r.from));
+    // A redirect that leads to another redirect could loop, so it is left out.
+    return safe.filter((r) => !sources.has(r.to)).slice(0, 200).map((r) => ({ source: r.from, destination: r.to, permanent: r.permanent === true }));
+  } catch {
+    return [];
+  }
+}
 
 const nextConfig: NextConfig = {
   images: {
@@ -16,6 +32,7 @@ const nextConfig: NextConfig = {
     return [
       { source: "/category/trending-products", destination: "/shop/best-sellers", permanent: true },
       { source: "/category/:slug", destination: "/shop/:slug", permanent: true },
+      ...savedRedirects(),
     ];
   },
   async headers() {
