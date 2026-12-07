@@ -4,7 +4,7 @@ import { getReport } from "@/lib/report";
 import { bestSellers, between, countBy, isSale, lastDays, salesSeries, statusCounts, taka, totals } from "@/lib/stats";
 import { BarList, Box, Problem, SalesChart, Stat } from "@/components/admin/Widgets";
 import { Freshness, Pending } from "@/components/admin/Pending";
-import { chip, chips } from "@/components/admin/ui";
+import { chip, chips, secondary } from "@/components/admin/ui";
 
 const RANGES = [
   { id: "7", name: "7 days" },
@@ -31,6 +31,7 @@ export default async function Analytics({ searchParams }: { searchParams: Promis
     <>
       {title}
       <Freshness at={result.readAt} />
+      <p className="mt-2"><Link href="/admin/analytics/google" className={secondary}>Visitors and Google search</Link></p>
       <nav aria-label="Period" className={`mt-4 ${chips}`}>
         {RANGES.map((r) => (
           <Link key={r.id} href={`/admin/analytics?range=${r.id}`} aria-current={r.id === id ? "page" : undefined} className={chip(r.id === id)}>
