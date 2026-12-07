@@ -3,17 +3,26 @@ import crypto from "crypto";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import type { User } from "./session";
+import { can, emailList, type Area, type Role } from "./roles";
+
+export type Admin = User & { roles: Role[] };
 
 // The admin area has its own short session, separate from the customer sign-in.
-// Only the Google emails listed in ADMIN_EMAILS (Vercel setting) may use it.
+// Only Google emails listed in the Vercel settings may use it: ADMIN_EMAILS (owner, everything),
+// ADMIN_STAFF_EMAILS (orders and customers) and ADMIN_EDITOR_EMAILS (products and website).
 
 export const ADMIN_COOKIE = "rv_admin";
 export const ADMIN_MAX_AGE = 60 * 60 * 8;
 
-const allowed = () =>
-  (process.env.ADMIN_EMAILS ?? "").toLowerCase().split(/[,\s;]+/).filter((e) => e.includes("@"));
-export const isAdminEmail = (email: string) => allowed().includes(email.toLowerCase());
-export const adminReady = () => allowed().length > 0 && !!key();
+/** The roles of an email today, read from the settings every time. */
+export function rolesOf(email: string): Role[] {
+  const e = email.toLowerCase();
+  const lists: [Role, string | undefined][] = [["owner", process.env.ADMIN_EMAILS], ["staff", process.env.ADMIN_STAFF_EMAILS], ["editor", process.env.ADMIN_EDITOR_EMAILS]];
+  return lists.filter(([, value]) => emailList(value).includes(e)).map(([role]) => role);
+}
+export const isAdminEmail = (email: string) => rolesOf(email).length > 0;
+// Sign-in stays closed until an owner is named.
+export const adminReady = () => emailList(process.env.ADMIN_EMAILS).length > 0 && !!key();
 
 // ADMIN_SESSION_SECRET (a Vercel setting) keeps the admin sign-in apart from the order secret.
 // Without it the order secret is used, as before.
@@ -31,8 +40,8 @@ export function adminSessionValue(user: User): string | null {
   return `${data}.${sign(data, k)}`;
 }
 
-/** The signed-in admin, or null. The allow-list is checked every time, so removing an email locks it out at once. */
-export async function currentAdmin(): Promise<User | null> {
+/** The signed-in admin, or null. The lists are checked every time, so removing an email locks it out at once. */
+export async function currentAdmin(): Promise<Admin | null> {
   const k = key();
   const [data, mac] = ((await cookies()).get(ADMIN_COOKIE)?.value ?? "").split(".");
   if (!k || !data || !mac) return null;
@@ -40,12 +49,15 @@ export async function currentAdmin(): Promise<User | null> {
   const given = Buffer.from(mac);
   if (expected.length !== given.length || !crypto.timingSafeEqual(expected, given)) return null;
   const v = JSON.parse(Buffer.from(data, "base64url").toString("utf8"));
-  return v.exp > Date.now() / 1000 && isAdminEmail(v.email) ? { email: v.email, name: v.name } : null;
+  const roles = rolesOf(String(v.email));
+  return v.exp > Date.now() / 1000 && roles.length ? { email: v.email, name: v.name, roles } : null;
 }
 
-/** Call at the top of every admin page. Layouts alone do not re-run on every navigation. */
-export async function requireAdmin(): Promise<User> {
-  return (await currentAdmin()) ?? redirect("/admin/login");
+/** Call at the top of every admin page, naming the area. Layouts alone do not re-run on every navigation. */
+export async function requireAdmin(area: Area): Promise<Admin> {
+  const admin = (await currentAdmin()) ?? redirect("/admin/login");
+  // Signed in but not allowed here: back to the dashboard, which everyone may open.
+  return can(admin.roles, area) ? admin : redirect("/admin");
 }
 
 // Slows down repeated attempts. Memory is per server instance, so this is a brake, not a wall.

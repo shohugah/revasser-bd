@@ -138,3 +138,15 @@ export function dayLabel(key: string) {
   const month = key.length === 7;
   return new Date(`${key}${month ? "-01" : ""}T00:00:00Z`).toLocaleDateString("en-GB", month ? { month: "short", year: "numeric", timeZone: "UTC" } : { day: "numeric", month: "short", timeZone: "UTC" });
 }
+
+/** Every piece with what is left and what sold lately. Sales are matched by the name on the order. */
+export function stockRows(products: Stock[], orders: Order[], now: number, days = 30) {
+  const sold = new Map(bestSellers(between(orders, lastDays(days, now)), Infinity).map((b) => [b.label.trim().toLowerCase(), b.value]));
+  return products
+    .map((p) => {
+      const name = p.name || p.id;
+      const state = !p.show ? "Hidden" : p.regular === null ? "No price" : p.stock === null || p.stock <= 0 ? "Stock Out" : p.stock < 5 ? "Low Stock" : "In stock";
+      return { id: p.id, name, stock: p.stock, regular: p.regular, promo: p.promo, state, sold: sold.get(name.trim().toLowerCase()) ?? 0 };
+    })
+    .sort((a, b) => (a.stock ?? -1) - (b.stock ?? -1) || a.name.localeCompare(b.name));
+}
