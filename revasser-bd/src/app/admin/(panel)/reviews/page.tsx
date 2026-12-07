@@ -9,7 +9,7 @@ import { Problem } from "@/components/admin/Widgets";
 import { ReviewList, ReviewPlace } from "@/components/admin/ReviewList";
 
 export default async function Reviews({ searchParams }: { searchParams: Promise<{ for?: string | string[] }> }) {
-  await requireAdmin();
+  await requireAdmin("website");
   const wanted = (await searchParams).for ?? HOME;
   if (typeof wanted !== "string" || !(wanted === HOME || ID_PATTERN.test(wanted))) notFound();
   const content = getContent();
