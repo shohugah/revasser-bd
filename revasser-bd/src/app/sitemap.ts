@@ -19,5 +19,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...products.map((p) => productHref(p.id)),
     ...pages.map((p) => `/${p.slug}`),
   ];
-  return paths.map((path) => ({ url: absolute(path), lastModified: new Date() }));
+  // No "last changed" dates: the shop does not record real ones, and a wrong date is worse than none.
+  return paths.map((path) => ({ url: absolute(path) }));
 }
