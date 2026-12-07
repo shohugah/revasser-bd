@@ -10,7 +10,7 @@ const when = (iso: string) => {
 };
 
 export default async function Activity() {
-  await requireAdmin();
+  await requireAdmin("owner");
   const result = await listActivity();
   const title = <h1 className="text-adm-title font-semibold">Activity</h1>;
   if ("problem" in result) return <>{title}<Problem text={result.problem} /></>;
