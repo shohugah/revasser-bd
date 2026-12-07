@@ -26,9 +26,9 @@ export default async function Policies({ searchParams }: { searchParams: Promise
   const fees = `${taka(checkout.insideFee)} and ${taka(checkout.outsideFee)}`;
   return (
     <>
-      <h1 className="text-2xl [font-family:inherit]">Website Content</h1>
+      <h1 className="text-adm-title font-semibold">Website Content</h1>
       <ContentTabs current="policies" />
-      <p className="mt-3 max-w-2xl text-sm text-[#50575e]">The words on your information pages. A saved change shows on the shop in about 2–3 minutes.</p>
+      <p className="mt-3 max-w-2xl text-sm text-adm-muted">The words on your information pages. A saved change shows on the shop in about 2–3 minutes.</p>
       {"problem" in result ? (
         <Problem text={result.problem} />
       ) : (
