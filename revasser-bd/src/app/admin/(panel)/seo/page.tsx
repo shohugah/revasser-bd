@@ -21,7 +21,7 @@ const LEVEL: Record<SeoIssue["level"], { label: string; style: string }> = {
 };
 
 export default async function SeoPage() {
-  await requireAdmin();
+  await requireAdmin("website");
   const [result, pages, rows, files] = await Promise.all([readSeo(), readPageSeo(), seoRows(), readSeoFiles()]);
   const custom = "map" in pages ? pages.map : {};
   const issues = await seoIssues(rows, custom);
