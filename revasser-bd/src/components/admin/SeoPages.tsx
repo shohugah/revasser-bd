@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { cleanMeta, PAGE_LIMITS, PAGE_SHOWN, pageSeoProblem, pageSeoSame, type PageSeo } from "@/lib/seo-pages";
+import { ALWAYS_LISTED, cleanMeta, NO_SEO, PAGE_LIMITS, PAGE_SHOWN, pageSeoEmpty, pageSeoProblem, pageSeoSame, type PageSeo } from "@/lib/seo-pages";
 
 const input = "mt-1 min-h-11 w-full border border-[#8c8f94] bg-white px-3 text-base";
 const note = "block text-xs text-[#646970]";
@@ -12,16 +12,20 @@ export type PageEntry = { path: string; kind: string; name: string; autoTitle: s
 
 const cut = (text: string, max: number) => (text.length > max ? `${text.slice(0, max).trimEnd()}…` : text);
 
-function Editor({ page, siteName, onSaved, onClose }: { page: PageEntry; siteName: string; onSaved: (value: PageSeo, message: string) => void; onClose: () => void }) {
+type Choice = { value: string; name: string };
+
+function Editor({ page, siteName, images, others, onSaved, onClose }: { page: PageEntry; siteName: string; images: Choice[]; others: Choice[]; onSaved: (value: PageSeo, message: string) => void; onClose: () => void }) {
   const [saved, setSaved] = useState(page.custom);
   const [form, setForm] = useState(page.custom);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  const changed = !pageSeoSame(saved, { title: form.title.trim(), description: form.description.trim() });
+  const changed = !pageSeoSame(saved, { ...form, title: form.title.trim(), description: form.description.trim() });
   const title = `${form.title.trim() || page.autoTitle} | ${siteName}`;
   const description = cleanMeta(form.description.trim() || page.autoDescription);
 
-  const edit = (key: keyof PageSeo) => (e: { target: { value: string } }) => {
+  const pick = (patch: Partial<PageSeo>) => { setForm({ ...form, ...patch }); setError(""); };
+  const locked = ALWAYS_LISTED.includes(page.path);
+  const edit = (key: "title" | "description") => (e: { target: { value: string } }) => {
     setForm({ ...form, [key]: e.target.value.replace(/[\r\n\t]+/g, " ") });
     setError("");
   };
@@ -68,22 +72,47 @@ function Editor({ page, siteName, onSaved, onClose }: { page: PageEntry; siteNam
           <p className="mt-1 [overflow-wrap:anywhere] text-sm text-[#4d5156]">{description}</p>
         </div>
       </figure>
+      <label className="text-sm">Picture when shared
+        <select value={form.image} onChange={(e) => pick({ image: e.target.value })} className={input}>
+          <option value="">Automatic</option>
+          {form.image && !images.some((i) => i.value === form.image) && <option value={form.image}>{form.image}</option>}
+          {images.map((i) => <option key={i.value} value={i.value}>{i.name}</option>)}
+        </select>
+      </label>
+      {form.image && <img src={form.image} alt="" className="h-28 w-28 border border-[#dcdcde] object-cover" />}
+      <details className="text-sm">
+        <summary className="min-h-10 cursor-pointer py-2 text-[#2271b1]">Advanced: Google visibility</summary>
+        <label className="flex min-h-11 items-center gap-2">
+          <input type="checkbox" checked={form.hidden} disabled={locked} onChange={(e) => pick({ hidden: e.target.checked })} className="h-5 w-5" />
+          Hide this page from Google
+        </label>
+        <span className={note}>{locked ? "This page must stay on Google." : "The page still works for visitors. It leaves Google and the sitemap, which can take days to undo."}</span>
+        <label className="mt-2 block">Main version of this page
+          <select value={form.canonical} disabled={locked} onChange={(e) => pick({ canonical: e.target.value })} className={input}>
+            <option value="">This page itself</option>
+            {form.canonical && !others.some((o) => o.value === form.canonical) && <option value={form.canonical}>{form.canonical}</option>}
+            {others.filter((o) => o.value !== page.path).map((o) => <option key={o.value} value={o.value}>{o.name}</option>)}
+          </select>
+          <span className={note}>Only for two pages that show the same thing: Google is asked to list the other one.</span>
+        </label>
+      </details>
       {error && <p role="alert" className="text-sm text-[#b32d2e]">{error}</p>}
       <div className="flex flex-wrap gap-2">
         <button disabled={busy || !changed} className={primary}>{busy ? "Saving…" : "Save page"}</button>
-        {(form.title || form.description) && <button type="button" disabled={busy} onClick={() => { setForm({ title: "", description: "" }); setError(""); }} className={secondary}>Use automatic text</button>}
+        {!pageSeoEmpty(form) && <button type="button" disabled={busy} onClick={() => { setForm(NO_SEO); setError(""); }} className={secondary}>Use automatic text</button>}
         <button type="button" disabled={busy} onClick={onClose} className={secondary}>Close</button>
       </div>
     </form>
   );
 }
 
-export function SeoPages({ start, siteName }: { start: PageEntry[]; siteName: string }) {
+export function SeoPages({ start, siteName, images }: { start: PageEntry[]; siteName: string; images: Choice[] }) {
   const [pages, setPages] = useState(start);
   const [open, setOpen] = useState("");
   const [find, setFind] = useState("");
   const [done, setDone] = useState("");
   const wanted = find.trim().toLowerCase();
+  const others = pages.filter((p) => p.listed && !p.custom.hidden && !p.custom.canonical).map((p) => ({ value: p.path, name: `${p.name} (${p.path})` }));
   const list = wanted ? pages.filter((p) => `${p.name} ${p.path} ${p.kind}`.toLowerCase().includes(wanted)) : pages;
 
   return (
@@ -99,6 +128,8 @@ export function SeoPages({ start, siteName }: { start: PageEntry[]; siteName: st
               <Editor
                 page={p}
                 siteName={siteName}
+                images={images}
+                others={others}
                 onClose={() => setOpen("")}
                 onSaved={(value, message) => {
                   setPages((all) => all.map((x) => (x.path === p.path ? { ...x, custom: value } : x)));
@@ -113,6 +144,7 @@ export function SeoPages({ start, siteName }: { start: PageEntry[]; siteName: st
                     <span className="break-words font-semibold">{p.name}</span>
                     <span className="bg-[#f0f0f1] px-2 py-0.5 text-xs text-[#50575e]">{p.kind}</span>
                     {(p.custom.title || p.custom.description) && <span className="bg-[#edfaef] px-2 py-0.5 text-xs text-[#007017]">Your text</span>}
+                    {p.custom.hidden && <span className="bg-[#fcf0f1] px-2 py-0.5 text-xs text-[#b32d2e]">You hid it</span>}
                     {!p.listed && <span className="bg-[#fcf9e8] px-2 py-0.5 text-xs text-[#8a5700]">Hidden from Google</span>}
                   </span>
                   <span className="mt-1 block text-xs text-[#646970] [overflow-wrap:anywhere]">{p.path}</span>

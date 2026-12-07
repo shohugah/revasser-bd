@@ -4,6 +4,7 @@ import path from "path";
 import { cache } from "react";
 import { toWhatsAppNumber } from "./whatsapp";
 import { applyRow, sheetFor } from "./catalog";
+import { altsFrom } from "./seo-rules";
 import type { Availability, Category, Collection, Product, Review, StoreData } from "./types";
 
 // Everything in /content is edited through Pages CMS. The editor can leave any
@@ -106,6 +107,8 @@ export const getContent = cache(() => {
     featured: x.featured !== false,
   }));
 
+  // Photo descriptions typed in the admin (SEO, Photo descriptions).
+  const alts = altsFrom(read("image-alts.json"));
   const products: Product[] = readFolder("products").map((x) => {
     const regular = num(x.price);
     const sale = num(x.salePrice);
@@ -117,6 +120,7 @@ export const getContent = cache(() => {
       category: str(x.category),
       categoryName: categories.find((k) => k.slug === x.category)?.name ?? "",
       images: Array.from(new Set(images)),
+      alts: Object.fromEntries(images.filter((src) => alts[src]).map((src) => [src, alts[src]])),
       price: regular > 0 ? (onSale ? sale : regular) : null,
       compareAt: onSale ? regular : null,
       // "Confirm on WhatsApp" is the old name for "Confirm by phone".
@@ -198,6 +202,8 @@ export const getContent = cache(() => {
       ...texts(pre, ["eyebrow", "title", "text", "button", "imageNote", "whatsappText"] as const),
       image: image(pre.photo || pre.photoUrl),
       secondImage: image(pre.secondPhoto || pre.secondPhotoUrl),
+      imageAlt: alts[image(pre.photo || pre.photoUrl)] || "Editorial photograph of a woman in an embroidered suit",
+      secondImageAlt: alts[image(pre.secondPhoto || pre.secondPhotoUrl)] || "Editorial photograph of an embroidered dress with a shawl",
       steps: list(pre.steps).map((x) => texts(x, ["title", "text"] as const)),
     },
     story: {

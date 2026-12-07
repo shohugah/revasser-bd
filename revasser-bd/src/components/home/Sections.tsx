@@ -132,11 +132,11 @@ function PreOrder({ content: { preorder: p } }: Props) {
       <div className="shell section grid items-center gap-12 lg:grid-cols-12 lg:gap-8">
         <div className="relative lg:col-span-6">
           <div className="reveal relative aspect-[3/4] w-[70%] overflow-hidden bg-page">
-            <Photo src={p.image} alt="Editorial photograph of a woman in an embroidered suit" sizes="(min-width:1024px) 34vw, 70vw" />
+            <Photo src={p.image} alt={p.imageAlt} sizes="(min-width:1024px) 34vw, 70vw" />
           </div>
           {p.secondImage && (
             <div className="absolute bottom-10 right-0 aspect-[3/4] w-[40%] overflow-hidden bg-page">
-              <Photo src={p.secondImage} alt="Editorial photograph of an embroidered dress with a shawl" sizes="(min-width:1024px) 20vw, 40vw" />
+              <Photo src={p.secondImage} alt={p.secondImageAlt} sizes="(min-width:1024px) 20vw, 40vw" />
             </div>
           )}
           {p.imageNote && <p className="mt-3 text-xs text-muted">{p.imageNote}</p>}

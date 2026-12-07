@@ -6,8 +6,22 @@ export const PAGE_LIMITS = { title: 120, description: 300 };
 /** Roughly how much Google shows before cutting the text off. */
 export const PAGE_SHOWN = { title: 60, description: 155 };
 
-export interface PageSeo { title: string; description: string }
+export interface PageSeo {
+  title: string;
+  description: string;
+  /** Share picture; "" is automatic. */
+  image: string;
+  /** Kept out of Google and out of the sitemap. */
+  hidden: boolean;
+  /** Another page of the shop that Google should show instead of this one; "" is none. */
+  canonical: string;
+}
 export type PageSeoMap = Record<string, PageSeo>;
+
+export const NO_SEO: PageSeo = { title: "", description: "", image: "", hidden: false, canonical: "" };
+/** These must always be findable on Google. */
+export const ALWAYS_LISTED = ["/", "/shop"];
+export const sharePicture = (v: unknown): v is string => typeof v === "string" && /^\/(uploads|brand)\/(?!.*\.\.)[^\s"'<>?#\\]{1,200}\.(jpe?g|png|webp)$/i.test(v);
 
 /** The fixed pages: the words are kept here so the shop and the admin read the same text. */
 export const FIXED_PAGES: Record<string, { name: string; title: string; description: string }> = {
@@ -30,20 +44,34 @@ export function cleanMeta(text: string, max: number = PAGE_SHOWN.description): s
 
 const line = (v: unknown) => (typeof v === "string" ? v.replace(/[\r\n\t]+/g, " ").trim() : "");
 
+/** One entry with every field present and safe. */
+export function pageSeoValue(path: string, value: unknown): PageSeo {
+  const v = (value && typeof value === "object" ? value : {}) as Record<string, unknown>;
+  return {
+    title: line(v.title).slice(0, PAGE_LIMITS.title),
+    description: line(v.description).slice(0, PAGE_LIMITS.description),
+    image: sharePicture(v.image) ? v.image : "",
+    hidden: v.hidden === true && !ALWAYS_LISTED.includes(path),
+    canonical: validPath(v.canonical) && v.canonical !== path ? v.canonical : "",
+  };
+}
+
+export const pageSeoEmpty = (v: PageSeo) => pageSeoSame(v, NO_SEO);
+
 /** Reads the file's contents. Anything that is not a clean entry is ignored, never an error. */
 export function pageSeoFrom(raw: unknown): PageSeoMap {
   const out: PageSeoMap = {};
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return out;
   for (const [path, value] of Object.entries(raw as Record<string, unknown>)) {
     if (!validPath(path) || !value || typeof value !== "object") continue;
-    const title = line((value as Record<string, unknown>).title).slice(0, PAGE_LIMITS.title);
-    const description = line((value as Record<string, unknown>).description).slice(0, PAGE_LIMITS.description);
-    if (title || description) out[path] = { title, description };
+    const clean = pageSeoValue(path, value);
+    if (!pageSeoEmpty(clean)) out[path] = clean;
   }
   return out;
 }
 
-export const pageSeoSame = (a: PageSeo | undefined, b: PageSeo | undefined) => (a?.title ?? "") === (b?.title ?? "") && (a?.description ?? "") === (b?.description ?? "");
+export const pageSeoSame = (a: Partial<PageSeo> | undefined, b: Partial<PageSeo> | undefined) =>
+  (["title", "description", "image", "canonical"] as const).every((k) => (a?.[k] ?? "") === (b?.[k] ?? "")) && !!a?.hidden === !!b?.hidden;
 
 /** A plain explanation of what is wrong with the text, or "" when it is fine. */
 export function pageSeoProblem(v: PageSeo) {
@@ -53,5 +81,6 @@ export function pageSeoProblem(v: PageSeo) {
     if (/[\u0000-\u001f\u007f]/.test(text)) return `${name} must be on one line.`;
     if (text.length > PAGE_LIMITS[key]) return `${name} can be up to ${PAGE_LIMITS[key]} characters.`;
   }
+  if (v.image && !sharePicture(v.image)) return "Choose a share picture from the list.";
   return "";
 }

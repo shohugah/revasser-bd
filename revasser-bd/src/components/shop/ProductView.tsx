@@ -52,7 +52,7 @@ export function ProductView({ product: p, children }: { product: Product; childr
           >
             {images.map((src, i) => (
               <li key={src} className="relative aspect-square w-full shrink-0 snap-center">
-                <Photo src={src} alt={`${p.name}, photograph ${i + 1} of ${images.length}`} sizes="(min-width:1024px) 50vw, 100vw" priority={i === 0} />
+                <Photo src={src} alt={p.alts?.[src] || `${p.name}, photograph ${i + 1} of ${images.length}`} sizes="(min-width:1024px) 50vw, 100vw" priority={i === 0} />
               </li>
             ))}
           </ul>
@@ -96,7 +96,7 @@ export function ProductView({ product: p, children }: { product: Product; childr
       <Panel open={zoom} onClose={() => setZoom(false)} side="center" label={`${p.name}, enlarged`}>
         <button className="icon-btn absolute right-2 top-2 z-10 bg-page" onClick={() => setZoom(false)} aria-label="Close enlarged photograph"><X className="h-5 w-5" /></button>
         <div className="relative h-[88dvh] w-full bg-soft">
-          {zoom && <Photo src={images[index] ?? images[0]} alt={p.name} sizes="94vw" className="!object-contain" />}
+          {zoom && <Photo src={images[index] ?? images[0]} alt={p.alts?.[images[index] ?? images[0]] || p.name} sizes="94vw" className="!object-contain" />}
         </div>
       </Panel>
     </div>
