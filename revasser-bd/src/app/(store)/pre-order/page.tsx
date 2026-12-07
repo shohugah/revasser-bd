@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { getContent } from "@/lib/content";
 import { pageMeta } from "@/lib/seo";
+import { FIXED_PAGES } from "@/lib/seo-pages";
 import { whatsAppChatUrl } from "@/lib/whatsapp";
 import { Photo } from "@/components/ui/Photo";
 
-export const metadata = pageMeta("Pre-order Pakistani fashion", "Pre-order original Pakistani dresses in Bangladesh. Choose the brand and the piece, and Revasser brings it to you.", "/pre-order", "/brand/editorial/preorder-olive-suit.jpg");
+export const metadata = pageMeta(FIXED_PAGES["/pre-order"].title, FIXED_PAGES["/pre-order"].description, "/pre-order", "/brand/editorial/preorder-olive-suit.jpg");
 
 export default function PreOrderPage() {
   const { preorder: p, checkout } = getContent();
