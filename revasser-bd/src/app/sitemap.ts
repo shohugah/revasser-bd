@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { getLiveContent, getListing } from "@/lib/content";
 import { absolute } from "@/lib/seo";
 import { productHref } from "@/lib/format";
+import { getPageSeo } from "@/lib/page-seo";
 
 export const revalidate = 300;
 
@@ -20,5 +21,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...pages.map((p) => `/${p.slug}`),
   ];
   // No "last changed" dates: the shop does not record real ones, and a wrong date is worse than none.
-  return paths.map((path) => ({ url: absolute(path) }));
+  // Pages hidden from Google, or pointing it to another page, are left out.
+  const custom = getPageSeo();
+  return paths.filter((path) => !custom[path]?.hidden && !custom[path]?.canonical).map((path) => ({ url: absolute(path) }));
 }
