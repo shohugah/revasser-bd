@@ -36,8 +36,8 @@ export function Problem({ text }: { text: string }) {
 export const Empty = ({ text }: { text: string }) => <p className="text-sm text-adm-muted">{text}</p>;
 
 export function BarList({ rows, unit, empty }: { rows: { label: string; value: number; extra?: string }[]; unit: string; empty: string }) {
-  if (!rows.some((r) => r.value > 0)) return <Empty text={empty} />;
-  const max = Math.max(...rows.map((r) => r.value));
+  if (!rows.some((r) => r.value > 0 || r.extra)) return <Empty text={empty} />;
+  const max = Math.max(1, ...rows.map((r) => r.value));
   return (
     <ul className="space-y-3">
       {rows.map((r) => (

@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import { useStore } from "../StoreProvider";
 
 interface Order { orderNo: string; date: string; status: string; items: string; total: string }
@@ -40,7 +39,7 @@ export function OrderHistory() {
           <div className="mt-2 flex flex-wrap items-center gap-x-5 text-sm">
             <span className="font-medium">{o.status}</span>
             <span>Total ৳{o.total}</span>
-            <Link href={`/track-order?ref=${encodeURIComponent(o.orderNo)}`} className="flex min-h-11 items-center underline underline-offset-4">Track</Link>
+            <a href={`/track-order?ref=${encodeURIComponent(o.orderNo)}`} className="flex min-h-11 items-center underline underline-offset-4">Track</a>
           </div>
         </li>
       ))}

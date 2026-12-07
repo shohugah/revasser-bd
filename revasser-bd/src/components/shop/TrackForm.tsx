@@ -12,7 +12,15 @@ export function TrackForm() {
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<Found | null>(null);
 
-  useEffect(() => setId(new URLSearchParams(window.location.search).get("ref") ?? ""), []);
+  useEffect(() => {
+    const ref = new URLSearchParams(window.location.search).get("ref");
+    if (!ref) return;
+    setId(ref);
+    // A moment later, so the page router has taken note and forgets the number too, and
+    // Analytics (which looks at the address first) stays off on this visit.
+    const timer = setTimeout(() => window.history.replaceState(null, "", window.location.pathname), 0);
+    return () => clearTimeout(timer);
+  }, []);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();

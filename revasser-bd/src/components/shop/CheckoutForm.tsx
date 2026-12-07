@@ -147,7 +147,7 @@ export function CheckoutForm() {
           Total {taka(placed.total)}, {placed.method === "cod" ? "paid in cash when it arrives" : "we will check your payment"}. We will call you on {placed.phone} to confirm before we send it. Keep your order number to check its progress.
         </p>
         <div className="mt-8 flex flex-wrap justify-center gap-2">
-          <Link href={`/track-order?ref=${encodeURIComponent(placed.orderNo)}`} className="btn-dark">Track this order</Link>
+          <a href={`/track-order?ref=${encodeURIComponent(placed.orderNo)}`} className="btn-dark">Track this order</a>
           <Link href="/shop" className="btn-line">Continue shopping</Link>
         </div>
       </div>
