@@ -4,15 +4,17 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ExternalLink, LogOut, Menu, MoreHorizontal, X } from "lucide-react";
+import type { Area } from "@/lib/roles";
 import { SECTIONS } from "./sections";
 import { Pending } from "./Pending";
 import { Loading } from "./Loading";
+import { useOrderAlerts } from "./useOrderAlerts";
 
 // The menu in three short groups. Any section not named here still shows, in the last group.
 const GROUPS = [
-  { name: "Daily", slugs: ["", "orders", "products", "customers"] },
+  { name: "Daily", slugs: ["", "orders", "products", "stock", "customers"] },
   { name: "Grow", slugs: ["coupons", "reviews", "analytics"] },
-  { name: "Website", slugs: ["content", "seo", "activity", "settings"] },
+  { name: "Website", slugs: ["content", "media", "seo", "activity", "settings"] },
 ];
 const grouped = GROUPS.map((g, i) => ({
   name: g.name,
@@ -21,10 +23,14 @@ const grouped = GROUPS.map((g, i) => ({
     ...(i === GROUPS.length - 1 ? SECTIONS.filter((s) => !GROUPS.some((x) => x.slugs.includes(s.slug))) : []),
   ],
 }));
-const SHORTCUTS = ["", "orders", "products"].flatMap((slug) => SECTIONS.filter((s) => s.slug === slug));
+const SHORTCUTS = ["", "orders", "products", "stock"].flatMap((slug) => SECTIONS.filter((s) => s.slug === slug));
 const hrefOf = (slug: string) => (slug ? `/admin/${slug}` : "/admin");
 
-export function AdminShell({ email, children }: { email: string; children: React.ReactNode }) {
+export function AdminShell({ email, areas, children }: { email: string; areas: Area[]; children: React.ReactNode }) {
+  // Only what this account may open. The server checks again on every screen and save.
+  const allowed = (s: { area: Area }) => areas.includes(s.area);
+  const menuGroups = grouped.map((g) => ({ ...g, items: g.items.filter(allowed) })).filter((g) => g.items.length);
+  const shortcuts = SHORTCUTS.filter(allowed).slice(0, 3);
   const path = usePathname();
   const [open, setOpen] = useState(false);
   // The menu item that was just clicked, until its screen arrives.
@@ -56,6 +62,14 @@ export function AdminShell({ email, children }: { email: string; children: React
     setGoing(href === path ? "" : href);
   }
 
+  const pending = useOrderAlerts(areas.includes("orders"), path);
+  const waiting = (slug: string) =>
+    slug === "orders" && pending > 0 ? (
+      <span className="rounded-full bg-adm-warn-bg px-2 text-xs font-semibold leading-5 text-adm-warn">
+        {pending}<span className="sr-only"> waiting to confirm</span>
+      </span>
+    ) : null;
+
   async function signOut() {
     await fetch("/api/admin/session", { method: "DELETE" });
     // A full load clears any admin page kept in the browser's memory.
@@ -79,7 +93,7 @@ export function AdminShell({ email, children }: { email: string; children: React
       </header>
       {open && <button aria-hidden="true" tabIndex={-1} className="fixed inset-0 top-14 z-30 bg-black/50 md:hidden" onClick={() => setOpen(false)} />}
       <nav ref={menu} aria-label="Admin" className={`on-dark print:hidden fixed bottom-0 left-0 top-14 z-40 w-[17.5rem] overflow-y-auto overscroll-contain bg-adm-side px-3 pb-6 text-sm text-adm-side-text md:visible md:z-20 md:w-56 md:translate-x-0 ${open ? "shadow-pop" : "invisible -translate-x-full"}`}>
-        {grouped.map((group) => (
+        {menuGroups.map((group) => (
           <div key={group.name}>
             <p className="px-3 pb-1 pt-4 text-xs font-medium text-adm-side-text/80">{group.name}</p>
             {group.items.map(({ slug, name, icon: Icon }) => {
@@ -89,7 +103,7 @@ export function AdminShell({ email, children }: { email: string; children: React
                 <Link key={slug} href={href} prefetch={false} onClick={(e) => go(e, href)} aria-current={active ? "page" : undefined} className={`flex min-h-11 items-center gap-3 rounded-ctl px-3 ${active ? "bg-white font-semibold text-adm-brand" : "hover:bg-white/10 hover:text-white"}`}>
                   <Icon className="h-5 w-5 shrink-0" strokeWidth={1.75} />
                   <span>{name}</span>
-                  <Pending />
+                  <span className="ml-auto flex items-center">{waiting(slug)}<Pending /></span>
                 </Link>
               );
             })}
@@ -103,10 +117,11 @@ export function AdminShell({ email, children }: { email: string; children: React
         </div>
       </main>
       <nav aria-label="Shortcuts" className="print:hidden fixed inset-x-0 bottom-0 z-20 grid grid-cols-4 border-t border-adm-line bg-adm-surface pb-[env(safe-area-inset-bottom)] text-xs md:hidden">
-        {SHORTCUTS.map(({ slug, name, icon: Icon }) => (
-          <Link key={slug} href={hrefOf(slug)} prefetch={false} onClick={(e) => go(e, hrefOf(slug))} aria-label={`${name} shortcut`} aria-current={isActive(slug) ? "true" : undefined} className={`flex min-h-14 flex-col items-center justify-center gap-1 ${isActive(slug) ? "font-semibold text-adm-brand" : "text-adm-muted"}`}>
+        {shortcuts.map(({ slug, name, icon: Icon }) => (
+          <Link key={slug} href={hrefOf(slug)} prefetch={false} onClick={(e) => go(e, hrefOf(slug))} aria-label={slug === "orders" && pending ? `${name} shortcut, ${pending} waiting to confirm` : `${name} shortcut`} aria-current={isActive(slug) ? "true" : undefined} className={`relative flex min-h-14 flex-col items-center justify-center gap-1 ${isActive(slug) ? "font-semibold text-adm-brand" : "text-adm-muted"}`}>
             <Icon className="h-5 w-5" strokeWidth={1.75} />
             <span>{name}</span>
+            <span aria-hidden="true" className="absolute left-1/2 top-1 ml-2">{waiting(slug)}</span>
           </Link>
         ))}
         <button type="button" onClick={() => setOpen(true)} className="flex min-h-14 flex-col items-center justify-center gap-1 text-adm-muted">
