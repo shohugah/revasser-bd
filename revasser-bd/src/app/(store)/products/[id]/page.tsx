@@ -132,7 +132,8 @@ export default async function ProductPage({ params }: Props) {
             "@type": "BreadcrumbList",
             itemListElement: [
               { "@type": "ListItem", position: 1, name: "Shop", item: absolute("/shop") },
-              { "@type": "ListItem", position: 2, name: p.name, item: url },
+              ...(p.categoryName ? [{ "@type": "ListItem", position: 2, name: p.categoryName, item: absolute(`/shop/${p.category}`) }] : []),
+              { "@type": "ListItem", position: p.categoryName ? 3 : 2, name: p.name, item: url },
             ],
           },
         ]}
