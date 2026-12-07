@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse, after } from "next/server";
 import { currentAdmin, tooMany } from "@/lib/admin";
+import { can } from "@/lib/roles";
 import { logActivity } from "@/lib/activity";
 import { saveAlt, saveBlocked, saveRedirects } from "@/lib/admin-seo-files";
 import { seoRows } from "@/lib/seo-audit";
@@ -17,6 +18,7 @@ export async function POST(req: NextRequest) {
   if (!origin || new URL(origin).host !== req.headers.get("host")) return fail("Not allowed.", 403);
   const admin = await currentAdmin();
   if (!admin) return fail("Please sign in again.", 401);
+  if (!can(admin.roles, "website")) return fail("Your account is not allowed to do this.", 403);
   if (tooMany(`admin-seo-extra:${admin.email}`, 80)) return fail("Too many saves at once. Please wait a few minutes.", 429);
 
   let kind: unknown, expected: unknown, next: unknown, src: unknown;
