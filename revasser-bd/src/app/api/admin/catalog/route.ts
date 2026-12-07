@@ -1,6 +1,7 @@
 import crypto from "crypto";
 import { NextRequest, NextResponse, after } from "next/server";
 import { currentAdmin, tooMany } from "@/lib/admin";
+import { can } from "@/lib/roles";
 import { logActivity } from "@/lib/activity";
 import { getContent } from "@/lib/content";
 import { commit, githubReady, GitHubError, listFolder, readFile, type Change } from "@/lib/github";
@@ -19,6 +20,7 @@ export async function POST(req: NextRequest) {
   if (!origin || new URL(origin).host !== req.headers.get("host")) return fail("Not allowed.", 403);
   const admin = await currentAdmin();
   if (!admin) return fail("Please sign in again.", 401);
+  if (!can(admin.roles, "products")) return fail("Your account is not allowed to do this.", 403);
   if (!githubReady()) return fail("Photo and product saving is not set up yet. Add GITHUB_TOKEN in Vercel, then deploy again.", 503);
   if (tooMany(`admin-catalog:${admin.email}`, 40)) return fail("Too many saves at once. Please wait a few minutes.", 429);
 
@@ -44,6 +46,7 @@ export async function POST(req: NextRequest) {
     };
 
     if (action === "delete") {
+      if (!can(admin.roles, "owner")) return fail("Only the owner can delete a product. Untick “Show on website” to hide it.", 403);
       if (!current) return fail("That product no longer exists.", 404);
       const name = String(JSON.parse(current.text).name ?? "");
       if (body.confirm?.trim() !== name.trim()) return fail("Type the product name exactly to delete it.", 400);
