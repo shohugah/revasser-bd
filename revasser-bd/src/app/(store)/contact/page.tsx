@@ -1,10 +1,11 @@
 import { getContent } from "@/lib/content";
 import { pageMeta } from "@/lib/seo";
+import { FIXED_PAGES } from "@/lib/seo-pages";
 import { whatsAppChatUrl } from "@/lib/whatsapp";
 import { PageIntro } from "@/components/ui/PageIntro";
 import { ContactForm } from "@/components/shop/ContactForm";
 
-export const metadata = pageMeta("Contact", "Contact Revasser on WhatsApp or by email about your order, pre-orders, delivery and exchanges.", "/contact");
+export const metadata = pageMeta(FIXED_PAGES["/contact"].title, FIXED_PAGES["/contact"].description, "/contact");
 
 export default function ContactPage() {
   const { checkout, footer } = getContent();
