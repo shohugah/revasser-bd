@@ -9,7 +9,7 @@ export default async function Order({ params }: { params: Promise<{ orderNo: str
   await requireAdmin();
   const orderNo = decodeURIComponent((await params).orderNo);
   const result = await listOrders();
-  const back = <p className="print:hidden"><Link href="/admin/orders" className="inline-block py-2 text-sm text-[#2271b1] underline">All orders</Link></p>;
+  const back = <p className="print:hidden"><Link href="/admin/orders" className="inline-block py-2 text-sm text-adm-brand underline">All orders</Link></p>;
   if ("problem" in result) return <>{back}<Problem text={result.problem} /></>;
   const order = result.orders.find((o) => o.orderNo === orderNo);
   if (!order) return <>{back}<Problem text="This order is not in the sheet." /></>;

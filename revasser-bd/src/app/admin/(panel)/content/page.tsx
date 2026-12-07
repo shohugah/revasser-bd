@@ -14,9 +14,9 @@ export default async function Content({ searchParams }: { searchParams: Promise<
   const result = await readArea(area.id);
   return (
     <>
-      <h1 className="text-2xl [font-family:inherit]">Website Content</h1>
+      <h1 className="text-adm-title font-semibold">Website Content</h1>
       <ContentTabs current="home" />
-      <p className="mt-3 max-w-2xl text-sm text-[#50575e]">Words and photos on your home page. A saved change shows on the shop in about 2–3 minutes.</p>
+      <p className="mt-3 max-w-2xl text-sm text-adm-muted">Words and photos on your home page. A saved change shows on the shop in about 2–3 minutes.</p>
       {"problem" in result ? (
         <Problem text={result.problem} />
       ) : (

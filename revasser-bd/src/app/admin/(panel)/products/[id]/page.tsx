@@ -10,7 +10,7 @@ export default async function EditProduct({ params }: { params: Promise<{ id: st
   await requireAdmin();
   const id = decodeURIComponent((await params).id);
   if (!ID_PATTERN.test(id)) notFound();
-  const title = <h1 className="text-2xl [font-family:inherit]">Photos and details</h1>;
+  const title = <h1 className="text-adm-title font-semibold">Photos and details</h1>;
   if (!githubReady()) return <>{title}<Problem text="Editing photos and details is not set up yet. Add GITHUB_TOKEN in Vercel, then deploy again." /></>;
 
   let found: Awaited<ReturnType<typeof readFile>> = null;
@@ -27,7 +27,7 @@ export default async function EditProduct({ params }: { params: Promise<{ id: st
   return (
     <>
       {title}
-      <p className="mt-1 text-sm text-[#50575e]">Price and stock are changed on the Products list.</p>
+      <p className="mt-1 text-sm text-adm-muted">Price and stock are changed on the Products list.</p>
       <ProductForm key={found.sha} id={id} sha={found.sha} start={draft} categories={categories} />
     </>
   );

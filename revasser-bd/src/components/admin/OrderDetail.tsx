@@ -7,10 +7,11 @@ import { dayLabel, orderDay, statusName, STATUSES, taka } from "@/lib/stats";
 import { hasStockRecord, isClosed, MAX_MESSAGE, sheetStatus, stockChoice, type AdminOrder } from "@/lib/order-edit";
 import { toWhatsAppNumber } from "@/lib/whatsapp";
 import { StatusBadge } from "./OrderList";
+import { card, heading as ui_heading, primary, secondary } from "@/components/admin/ui";
 
-const box = "border border-[#c3c4c7] bg-white p-4 print:border-0 print:p-0";
-const heading = "mb-2 text-base font-semibold [font-family:inherit]";
-const button = "flex min-h-11 items-center gap-2 border border-[#2271b1] bg-white px-4 text-sm text-[#2271b1]";
+const box = `p-4 sm:p-5 ${card} print:border-0 print:p-0 print:shadow-none`;
+const heading = `mb-2 ${ui_heading}`;
+const button = secondary;
 
 export function OrderDetail({ start }: { start: AdminOrder }) {
   const router = useRouter();
@@ -66,17 +67,17 @@ export function OrderDetail({ start }: { start: AdminOrder }) {
   return (
     <>
       <div className="flex flex-wrap items-center gap-3">
-        <h1 className="break-all text-2xl [font-family:inherit]">Order {order.orderNo}</h1>
+        <h1 className="break-all text-adm-title font-semibold">Order {order.orderNo}</h1>
         <span className="print:hidden"><StatusBadge status={order.status} /></span>
         <button onClick={() => window.print()} className={`${button} ml-auto print:hidden`}><Printer className="h-4 w-4" />Print packing slip</button>
       </div>
-      <p className="mt-1 text-sm text-[#50575e]">{day ? `${dayLabel(day)} ${day.slice(0, 4)}` : ""}<span className="hidden print:inline"> · Revasser</span></p>
+      <p className="mt-1 text-sm text-adm-muted">{day ? `${dayLabel(day)} ${day.slice(0, 4)}` : ""}<span className="hidden print:inline"> · Revasser</span></p>
       <div className="mt-4 grid items-start gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] print:block print:space-y-4">
         <div className="space-y-4">
           <section className={box}>
             <h2 className={heading}>Items</h2>
             <p className="whitespace-pre-line break-words text-sm">{order.items || "—"}</p>
-            <dl className="mt-3 space-y-1 border-t border-[#dcdcde] pt-3 text-sm">
+            <dl className="mt-3 space-y-1 border-t border-adm-line pt-3 text-sm">
               {money.map(([label, value]) => (
                 <div key={label} className="flex justify-between gap-3"><dt>{label}</dt><dd className="tabular-nums">{value < 0 ? `− ${taka(-value)}` : taka(value)}</dd></div>
               ))}
@@ -97,15 +98,15 @@ export function OrderDetail({ start }: { start: AdminOrder }) {
             )}
           </section>
         </div>
-        <form onSubmit={save} className={`${box} space-y-4 print:hidden`}>
+        <form onSubmit={save} className={`${box} order-first space-y-4 lg:order-none print:hidden`}>
           <label className="block text-sm font-semibold">
             Status
-            <select className="mt-1 block min-h-11 w-full border border-[#8c8f94] bg-white px-3 text-base" value={status} onChange={(e) => { touch(); setStatus(e.target.value); setAnswer(""); }}>
+            <select className="mt-1 block min-h-11 w-full rounded-ctl border border-adm-control bg-white px-3 text-base" value={status} onChange={(e) => { touch(); setStatus(e.target.value); setAnswer(""); }}>
               {[...STATUSES, ...(STATUSES.includes(status) ? [] : [status])].map((s) => <option key={s}>{s}</option>)}
             </select>
           </label>
           {asks && (
-            <fieldset className="border-l-4 border-[#dba617] bg-[#fcf9e8] p-3 text-sm">
+            <fieldset className="rounded-ctl border-l-4 border-adm-warn bg-adm-warn-bg p-3 text-sm">
               <legend className="sr-only">Stock</legend>
               <p className="font-semibold">{choice === "return" ? "Put the stock back?" : "Take the stock again?"}</p>
               {([["yes", choice === "return" ? "Yes, add these pieces back to stock" : "Yes, lower the stock again"], ["no", "No, leave the stock as it is"]] as const).map(([v, label]) => (
@@ -116,16 +117,16 @@ export function OrderDetail({ start }: { start: AdminOrder }) {
               ))}
             </fieldset>
           )}
-          {isClosed(status) && order.stockReturned && <p className="text-sm text-[#50575e]">The stock for this order has been put back.</p>}
-          {isClosed(status) && !hasStockRecord(order) && <p className="text-sm text-[#50575e]">This order has no stock record (it is older, or its pieces were not counted). If needed, change stock on the Products screen.</p>}
+          {isClosed(status) && order.stockReturned && <p className="text-sm text-adm-muted">The stock for this order has been put back.</p>}
+          {isClosed(status) && !hasStockRecord(order) && <p className="text-sm text-adm-muted">This order has no stock record (it is older, or its pieces were not counted). If needed, change stock on the Products screen.</p>}
           <label className="block text-sm font-semibold">
             Message for customer
-            <textarea className="mt-1 block w-full border border-[#8c8f94] bg-white px-3 py-2 text-base" rows={3} maxLength={MAX_MESSAGE} value={message} onChange={(e) => { touch(); setMessage(e.target.value); }} />
-            <span className="mt-1 block text-xs font-normal text-[#646970]">Shown on the Track Order page, for example the courier and delivery day.</span>
+            <textarea className="mt-1 block w-full rounded-ctl border border-adm-control bg-white px-3 py-2 text-base" rows={3} maxLength={MAX_MESSAGE} value={message} onChange={(e) => { touch(); setMessage(e.target.value); }} />
+            <span className="mt-1 block text-xs font-normal text-adm-muted">Shown on the Track Order page, for example the courier and delivery day.</span>
           </label>
-          {error && <p role="alert" className="border-l-4 border-[#d63638] bg-[#fcf0f1] p-3 text-sm">{error}</p>}
-          {done && <p role="status" className="border-l-4 border-[#00a32a] bg-[#edfaef] p-3 text-sm">{done}</p>}
-          <button type="submit" disabled={busy || !dirty} className="min-h-11 bg-[#2271b1] px-5 text-sm text-white disabled:opacity-50">{busy ? "Saving…" : "Save changes"}</button>
+          {error && <p role="alert" className="rounded-ctl border-l-4 border-adm-bad bg-adm-bad-bg p-3 text-sm">{error}</p>}
+          {done && <p role="status" className="rounded-ctl border-l-4 border-adm-ok bg-adm-ok-bg p-3 text-sm">{done}</p>}
+          <button type="submit" disabled={busy || !dirty} className={primary}>{busy ? "Saving…" : "Save changes"}</button>
         </form>
       </div>
     </>

@@ -4,11 +4,8 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { HOME, HOME_SHOWN, LIMITS, reviewProblem } from "@/lib/review-edit";
 import type { Review } from "@/lib/types";
+import { danger, input, primary, secondary, toast } from "@/components/admin/ui";
 
-const input = "mt-1 min-h-11 w-full border border-[#8c8f94] bg-white px-3 text-base";
-const primary = "min-h-11 border border-[#2271b1] bg-[#2271b1] px-4 text-sm text-white disabled:opacity-50";
-const secondary = "min-h-11 border border-[#2271b1] bg-white px-4 text-sm text-[#2271b1] disabled:opacity-50";
-const danger = "min-h-11 border border-[#b32d2e] bg-white px-4 text-sm text-[#b32d2e] disabled:opacity-50";
 
 /** Chooses which list to work on. */
 export function ReviewPlace({ places, current }: { places: { id: string; name: string }[]; current: string }) {
@@ -36,20 +33,20 @@ function ReviewForm({ start, busy, onSave, onCancel }: { start: Review | null; b
         if (problem) return setError(problem);
         onSave(next);
       }}
-      className="grid gap-3 border border-[#c3c4c7] bg-white p-4"
+      className="grid gap-3 rounded-card border border-adm-line bg-adm-surface shadow-card p-4"
     >
-      <h2 className="text-base font-semibold [font-family:inherit]">{start ? "Edit review" : "New review"}</h2>
+      <h2 className="text-base font-semibold">{start ? "Edit review" : "New review"}</h2>
       <label className="text-sm">Customer name
         <input value={review.name} onChange={set("name")} maxLength={LIMITS.name} autoComplete="off" className={input} />
       </label>
       <label className="text-sm">Their exact words
         <textarea value={review.text} onChange={set("text")} maxLength={LIMITS.text} rows={4} className={`${input} py-2`} />
-        <span className="block text-xs text-[#646970]">{review.text.length} of {LIMITS.text} characters</span>
+        <span className="block text-xs text-adm-muted">{review.text.length} of {LIMITS.text} characters</span>
       </label>
       <label className="text-sm">Where they said it (optional)
         <input value={review.source} onChange={set("source")} maxLength={LIMITS.source} autoComplete="off" placeholder="Facebook" className={input} />
       </label>
-      {error && <p role="alert" className="text-sm text-[#b32d2e]">{error}</p>}
+      {error && <p role="alert" className="text-sm text-adm-bad">{error}</p>}
       <div className="flex gap-2">
         <button disabled={busy} className={primary}>{busy ? "Saving…" : "Save review"}</button>
         <button type="button" disabled={busy} onClick={onCancel} className={secondary}>Cancel</button>
@@ -104,9 +101,9 @@ export function ReviewList({ target, start }: { target: string; start: Review[] 
       ) : (
         <button onClick={() => show(-1)} disabled={busy} className={`mt-4 ${primary}`}>Add review</button>
       )}
-      <p role="status" className={done ? "mt-3 border border-[#c3c4c7] border-l-4 border-l-[#00a32a] bg-white p-3 text-sm" : "sr-only"}>{done}</p>
-      {error && <p role="alert" className="mt-3 border border-[#c3c4c7] border-l-4 border-l-[#d63638] bg-white p-3 text-sm">{error}</p>}
-      <ul className="mt-3 divide-y divide-[#dcdcde] border border-[#c3c4c7] bg-white">
+      <p role="status" className={done ? toast : "sr-only"}>{done}</p>
+      {error && <p role="alert" className="mt-3 rounded-ctl border border-adm-line border-l-4 border-l-adm-bad bg-white p-3 text-sm">{error}</p>}
+      <ul className="mt-3 divide-y divide-adm-line overflow-hidden rounded-card border border-adm-line bg-adm-surface shadow-card">
         {list.map((r, i) => (
           <li key={`${i}-${r.name}-${r.text}`}>
             {open === i ? (
@@ -114,11 +111,11 @@ export function ReviewList({ target, start }: { target: string; start: Review[] 
             ) : (
               <div className="p-3">
                 <p className="whitespace-pre-line break-words">“{r.text}”</p>
-                <p className="mt-1 break-words text-sm text-[#50575e]">{r.name || "No name"}{r.source && `, ${r.source}`}</p>
+                <p className="mt-1 break-words text-sm text-adm-muted">{r.name || "No name"}{r.source && `, ${r.source}`}</p>
                 {target === HOME && (
-                  <p className="mt-1 text-xs text-[#646970]">{i < HOME_SHOWN ? "Shows on the home page" : `Not shown: the home page shows the first ${HOME_SHOWN}`}</p>
+                  <p className="mt-1 text-xs text-adm-muted">{i < HOME_SHOWN ? "Shows on the home page" : `Not shown: the home page shows the first ${HOME_SHOWN}`}</p>
                 )}
-                {(!r.name.trim() || !r.text.trim()) && <p className="mt-1 text-sm text-[#b32d2e]">The shop does not show this one. Add the missing name or words, or remove it.</p>}
+                {(!r.name.trim() || !r.text.trim()) && <p className="mt-1 text-sm text-adm-bad">The shop does not show this one. Add the missing name or words, or remove it.</p>}
                 {removing === i ? (
                   <div className="mt-2 flex flex-wrap items-center gap-2">
                     <span className="text-sm">Remove this review?</span>
@@ -135,9 +132,9 @@ export function ReviewList({ target, start }: { target: string; start: Review[] 
             )}
           </li>
         ))}
-        {!list.length && <li className="p-4 text-sm text-[#646970]">No reviews here yet. Use Add review to add one.</li>}
+        {!list.length && <li className="p-4 text-sm text-adm-muted">No reviews here yet. Use Add review to add one.</li>}
       </ul>
-      <p className="mt-3 text-sm text-[#646970]">
+      <p className="mt-3 text-sm text-adm-muted">
         New reviews go to the top. Each save updates the website once, so check the spelling before saving.
       </p>
     </div>

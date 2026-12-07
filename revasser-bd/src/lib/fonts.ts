@@ -36,3 +36,6 @@ export const fontVariables = (heading: string, body: string) => ({
   "--font-heading": HEADING[heading] ?? HEADING["Bodoni Moda"],
   "--font-body": BODY[body] ?? BODY.Jost,
 });
+
+// The admin panel keeps its own typeface, whatever the shop is set to.
+export const adminFont = `${inter.style.fontFamily}, ${siliguri.style.fontFamily}`;

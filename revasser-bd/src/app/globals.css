@@ -39,6 +39,14 @@
   .count { @apply absolute right-0.5 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-campaign px-1 text-[10px] leading-none text-page; }
 }
 
+/* Admin panel: its own headings and a focus ring that shows on white buttons too. */
+.admin :is(h1, h2, h3) { font-family: inherit; font-weight: 600; }
+.admin :focus-visible { outline: 2px solid #7C2D45; outline-offset: 2px; }
+.admin input:is([type="checkbox"], [type="radio"]) { accent-color: #7C2D45; }
+.admin .on-dark :focus-visible { outline-color: #fff; }
+.admin-toast { animation: admin-toast-out .4s 8s forwards; }
+@keyframes admin-toast-out { to { opacity: 0; } }
+
 /* Panels: native dialogs give the focus trap, Esc and inert background for free. */
 dialog.panel { border: 0; padding: 0; margin: 0; max-width: none; max-height: none; color: inherit; background: rgb(var(--page)); position: fixed; overflow: hidden;
   opacity: 0; transition: opacity .4s ease, transform .5s cubic-bezier(.22,.8,.24,1), overlay .5s allow-discrete, display .5s allow-discrete; }

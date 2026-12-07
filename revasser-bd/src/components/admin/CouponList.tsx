@@ -4,10 +4,8 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { couponProblem, NEW_CODE, type Coupon, type CouponValues } from "@/lib/coupon-edit";
 import { taka } from "@/lib/stats";
+import { input, primary, secondary, toast } from "@/components/admin/ui";
 
-const input = "mt-1 min-h-11 w-full border border-[#8c8f94] bg-white px-3 text-base";
-const primary = "min-h-11 border border-[#2271b1] bg-[#2271b1] px-4 text-sm text-white disabled:opacity-50";
-const secondary = "min-h-11 border border-[#2271b1] bg-white px-4 text-sm text-[#2271b1] disabled:opacity-50";
 
 const describe = (c: Coupon) =>
   `${c.type === "percent" ? `${c.value}% off` : c.type === "taka" ? `${taka(c.value)} off` : "Type not set"} · ${c.minimum > 0 ? `orders from ${taka(c.minimum)}` : "no minimum"}`;
@@ -61,8 +59,8 @@ function CouponForm({ coupon, onSaved, onCancel }: { coupon: Coupon | null; onSa
 
   const change = <T,>(set: (v: T) => void) => (v: T) => { set(v); setError(""); };
   return (
-    <form onSubmit={save} noValidate className="grid gap-3 border border-[#c3c4c7] bg-white p-4 sm:grid-cols-2">
-      <h2 className="text-base font-semibold [font-family:inherit] sm:col-span-2">{coupon ? `Edit ${coupon.code}` : "New coupon"}</h2>
+    <form onSubmit={save} noValidate className="grid gap-3 rounded-card border border-adm-line bg-adm-surface shadow-card p-4 sm:grid-cols-2">
+      <h2 className="text-base font-semibold sm:col-span-2">{coupon ? `Edit ${coupon.code}` : "New coupon"}</h2>
       {!coupon && (
         <label className="text-sm sm:col-span-2">Code
           <input value={code} onChange={(e) => change(setCode)(e.target.value.toUpperCase())} maxLength={30} autoCapitalize="characters" autoComplete="off" spellCheck={false} placeholder="EID10" className={input} />
@@ -84,7 +82,7 @@ function CouponForm({ coupon, onSaved, onCancel }: { coupon: Coupon | null; onSa
         <input type="checkbox" checked={active} onChange={(e) => change(setActive)(e.target.checked)} className="h-5 w-5" />
         Customers can use this code
       </label>
-      {error && <p role="alert" className="text-sm text-[#b32d2e] sm:col-span-2">{error}</p>}
+      {error && <p role="alert" className="text-sm text-adm-bad sm:col-span-2">{error}</p>}
       <div className="flex gap-2 sm:col-span-2">
         <button disabled={busy} className={primary}>{busy ? "Saving…" : "Save coupon"}</button>
         <button type="button" disabled={busy} onClick={onCancel} className={secondary}>Cancel</button>
@@ -124,9 +122,9 @@ export function CouponList({ start, used }: { start: Coupon[]; used: Record<stri
       ) : (
         <button onClick={() => show("")} className={`mt-4 ${primary}`}>Add coupon</button>
       )}
-      <p role="status" className={done ? "mt-3 border border-[#c3c4c7] border-l-4 border-l-[#00a32a] bg-white p-3 text-sm" : "sr-only"}>{done}</p>
-      {error && <p role="alert" className="mt-3 border border-[#c3c4c7] border-l-4 border-l-[#d63638] bg-white p-3 text-sm">{error}</p>}
-      <ul className="mt-3 divide-y divide-[#dcdcde] border border-[#c3c4c7] bg-white">
+      <p role="status" className={done ? toast : "sr-only"}>{done}</p>
+      {error && <p role="alert" className="mt-3 rounded-ctl border border-adm-line border-l-4 border-l-adm-bad bg-white p-3 text-sm">{error}</p>}
+      <ul className="mt-3 divide-y divide-adm-line overflow-hidden rounded-card border border-adm-line bg-adm-surface shadow-card">
         {list.map((c, i) => (
           <li key={`${c.code}-${i}`}>
             {open === c.code ? (
@@ -136,13 +134,13 @@ export function CouponList({ start, used }: { start: Coupon[]; used: Record<stri
                 <span className="min-w-0 flex-1 basis-52">
                   <span className="flex flex-wrap items-center gap-2">
                     <span className="break-all font-semibold">{c.code}</span>
-                    <span className={`px-2 py-0.5 text-xs ${c.active ? "bg-[#edfaef] text-[#007017]" : "bg-[#f0f0f1] text-[#50575e]"}`}>{c.active ? "On" : "Off"}</span>
+                    <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${c.active ? "bg-adm-ok-bg text-adm-ok" : "bg-adm-subtle text-adm-muted"}`}>{c.active ? "On" : "Off"}</span>
                   </span>
-                  <span className="mt-1 block text-sm text-[#50575e]">
+                  <span className="mt-1 block text-sm text-adm-muted">
                     {describe(c)}
                     {used && ` · used in ${used[c.code] ?? 0} ${used[c.code] === 1 ? "order" : "orders"}`}
                   </span>
-                  {couponProblem(c) && <span className="mt-1 block text-sm text-[#b32d2e]">Please check this code and edit it: {couponProblem(c)}</span>}
+                  {couponProblem(c) && <span className="mt-1 block text-sm text-adm-bad">Please check this code and edit it: {couponProblem(c)}</span>}
                 </span>
                 <button onClick={() => show(c.code)} aria-label={`Edit ${c.code}`} className={secondary}>Edit</button>
                 <button onClick={() => flip(c)} disabled={!!busy || (!c.active && !!couponProblem(c))} aria-label={`Switch ${c.active ? "off" : "on"} ${c.code}`} className={secondary}>
@@ -152,9 +150,9 @@ export function CouponList({ start, used }: { start: Coupon[]; used: Record<stri
             )}
           </li>
         ))}
-        {!list.length && <li className="p-4 text-sm text-[#646970]">No coupons yet. Use Add coupon to make your first code.</li>}
+        {!list.length && <li className="p-4 text-sm text-adm-muted">No coupons yet. Use Add coupon to make your first code.</li>}
       </ul>
-      <p className="mt-3 text-sm text-[#646970]">Changes work on the shop straight away. Codes are never deleted; switch off the ones you no longer want.</p>
+      <p className="mt-3 text-sm text-adm-muted">Changes work on the shop straight away. Codes are never deleted; switch off the ones you no longer want.</p>
     </div>
   );
 }

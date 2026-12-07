@@ -1,6 +1,6 @@
 // Shown the moment a menu item is clicked, while the next screen's data is being read.
 export function Loading() {
-  const block = "animate-pulse rounded bg-[#dcdcde] motion-reduce:animate-none";
+  const block = "animate-pulse rounded bg-adm-line motion-reduce:animate-none";
   return (
     <div role="status" aria-busy="true">
       <span className="sr-only">Loading</span>

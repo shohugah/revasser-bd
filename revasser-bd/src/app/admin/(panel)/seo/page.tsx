@@ -11,12 +11,13 @@ import { Problem, Stat } from "@/components/admin/Widgets";
 import { SeoForm } from "@/components/admin/SeoForm";
 import { SeoPages } from "@/components/admin/SeoPages";
 import { Blocked, Redirects } from "@/components/admin/SeoRules";
+import { secondary } from "@/components/admin/ui";
 
-const heading = "mt-8 text-lg font-semibold [font-family:inherit]";
+const heading = "mt-8 text-lg font-semibold";
 const LEVEL: Record<SeoIssue["level"], { label: string; style: string }> = {
-  error: { label: "Fix now", style: "bg-[#fcf0f1] text-[#b32d2e]" },
-  warning: { label: "Improve", style: "bg-[#fcf9e8] text-[#8a5700]" },
-  note: { label: "For your information", style: "bg-[#f0f0f1] text-[#50575e]" },
+  error: { label: "Fix now", style: "bg-adm-bad-bg text-adm-bad" },
+  warning: { label: "Improve", style: "bg-adm-warn-bg text-adm-warn" },
+  note: { label: "For your information", style: "bg-adm-subtle text-adm-muted" },
 };
 
 export default async function SeoPage() {
@@ -34,8 +35,8 @@ export default async function SeoPage() {
 
   return (
     <>
-      <h1 className="text-2xl [font-family:inherit]">SEO</h1>
-      <p className="mt-1 max-w-2xl text-sm text-[#50575e]">How your pages appear on Google and when someone shares a link.</p>
+      <h1 className="text-adm-title font-semibold">SEO</h1>
+      <p className="mt-1 max-w-2xl text-sm text-adm-muted">How your pages appear on Google and when someone shares a link.</p>
 
       <h2 className={heading}>Health check</h2>
       <div className="mt-3 grid max-w-3xl grid-cols-2 gap-3 sm:grid-cols-4">
@@ -44,15 +45,15 @@ export default async function SeoPage() {
         <Stat label="To improve" value={String(count("warning"))} />
         <Stat label="For information" value={String(count("note"))} />
       </div>
-      <p className="mt-2 max-w-2xl text-xs text-[#646970]">Worked out from the pages on your shop right now. This is not a Google ranking or score.</p>
+      <p className="mt-2 max-w-2xl text-xs text-adm-muted">Worked out from the pages on your shop right now. This is not a Google ranking or score.</p>
       {issues.length ? (
-        <ul aria-label="SEO findings" className="mt-3 max-h-96 max-w-3xl divide-y divide-[#dcdcde] overflow-y-auto border border-[#c3c4c7] bg-white">
+        <ul aria-label="SEO findings" className="mt-3 max-h-96 max-w-3xl divide-y divide-adm-line overflow-y-auto rounded-card border border-adm-line bg-adm-surface shadow-card">
           {issues.map((i, n) => (
             <li key={n} className="p-3 text-sm">
-              <span className={`mr-2 inline-block px-2 py-0.5 text-xs ${LEVEL[i.level].style}`}>{LEVEL[i.level].label}</span>
+              <span className={`mr-2 inline-block rounded-full px-2.5 py-0.5 text-xs font-medium ${LEVEL[i.level].style}`}>{LEVEL[i.level].label}</span>
               <span className="font-semibold [overflow-wrap:anywhere]">{i.name}</span>
               <span className="mt-1 block [overflow-wrap:anywhere]">{i.text}</span>
-              <span className="block text-xs text-[#646970] [overflow-wrap:anywhere]">{i.path}</span>
+              <span className="block text-xs text-adm-muted [overflow-wrap:anywhere]">{i.path}</span>
             </li>
           ))}
         </ul>
@@ -61,20 +62,20 @@ export default async function SeoPage() {
       )}
 
       <h2 className={heading}>Pages</h2>
-      <p className="mt-1 max-w-2xl text-sm text-[#50575e]">Give any page its own title and description. Leave them empty to keep the automatic text.</p>
+      <p className="mt-1 max-w-2xl text-sm text-adm-muted">Give any page its own title and description. Leave them empty to keep the automatic text.</p>
       {"problem" in pages ? <Problem text={pages.problem} /> : <SeoPages start={entries} siteName={getSeo().siteName || "Revasser"} images={images.map((i) => ({ value: i.src, name: i.name }))} />}
 
       <h2 className={heading}>Photo descriptions</h2>
-      <p className="mt-1 max-w-2xl text-sm text-[#50575e]">{images.filter((i) => i.describable).length} photos can have their own description.</p>
-      <p className="mt-2"><Link href="/admin/seo/images" className="inline-flex min-h-11 items-center border border-[#2271b1] bg-white px-4 text-sm text-[#2271b1]">Edit photo descriptions</Link></p>
+      <p className="mt-1 max-w-2xl text-sm text-adm-muted">{images.filter((i) => i.describable).length} photos can have their own description.</p>
+      <p className="mt-2"><Link href="/admin/seo/images" className={secondary}>Edit photo descriptions</Link></p>
 
       <h2 className={heading}>Redirects</h2>
-      <p className="mt-1 max-w-2xl text-sm text-[#50575e]">When a product or page is removed, send its old address somewhere useful.</p>
+      <p className="mt-1 max-w-2xl text-sm text-adm-muted">When a product or page is removed, send its old address somewhere useful.</p>
       {"problem" in files ? <Problem text={files.problem} /> : <Redirects start={files.redirects} pages={paths} />}
 
       <h2 className={heading}>Sitemap and robots.txt</h2>
-      <p className="mt-1 max-w-2xl text-sm text-[#50575e]">
-        The <a href="/sitemap.xml" target="_blank" rel="noopener noreferrer" className="text-[#2271b1] underline">sitemap</a> is made automatically from your pages; hide a page above to leave it out.
+      <p className="mt-1 max-w-2xl text-sm text-adm-muted">
+        The <a href="/sitemap.xml" target="_blank" rel="noopener noreferrer" className="text-adm-brand underline">sitemap</a> is made automatically from your pages; hide a page above to leave it out.
       </p>
       {"problem" in files ? null : <Blocked start={files.blocked} pages={paths} />}
 
