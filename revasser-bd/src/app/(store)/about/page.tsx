@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { getContent } from "@/lib/content";
 import { pageMeta } from "@/lib/seo";
+import { FIXED_PAGES } from "@/lib/seo-pages";
 import { Photo } from "@/components/ui/Photo";
 
-export const metadata = pageMeta("Our story", "Revasser began in Dhaka with jewellery and is growing into fashion and lifestyle, one order at a time.", "/about");
+export const metadata = pageMeta(FIXED_PAGES["/about"].title, FIXED_PAGES["/about"].description, "/about");
 
 export default function AboutPage() {
   const { story: s } = getContent();
