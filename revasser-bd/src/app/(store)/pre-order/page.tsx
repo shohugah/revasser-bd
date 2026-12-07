@@ -13,7 +13,7 @@ export default function PreOrderPage() {
     <>
       <div className="grid bg-soft md:grid-cols-2">
         <div className="relative min-h-[26rem] md:order-2 md:min-h-[42rem]">
-          <Photo src={p.image} alt="Editorial photograph of a woman in an embroidered suit" sizes="(min-width:768px) 50vw, 100vw" priority className="object-[50%_25%]" />
+          <Photo src={p.image} alt={p.imageAlt} sizes="(min-width:768px) 50vw, 100vw" priority className="object-[50%_25%]" />
         </div>
         <div className="flex flex-col justify-center px-5 py-14 sm:px-10 lg:px-12 3xl:px-16">
           <p className="label text-campaign">{p.eyebrow}</p>
