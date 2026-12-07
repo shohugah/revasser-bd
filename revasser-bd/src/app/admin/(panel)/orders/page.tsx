@@ -5,7 +5,7 @@ import { OrderList } from "@/components/admin/OrderList";
 import { Freshness } from "@/components/admin/Pending";
 
 export default async function Orders() {
-  await requireAdmin();
+  await requireAdmin("orders");
   const result = await listOrders();
   const title = <h1 className="text-adm-title font-semibold">Orders</h1>;
   if ("problem" in result) return <>{title}<Problem text={result.problem} /></>;
