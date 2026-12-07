@@ -11,8 +11,8 @@ export default async function SettingsPage() {
   const typed = getContent().benefits.map((b) => b.text).filter((t) => t.includes("৳"));
   return (
     <>
-      <h1 className="text-2xl [font-family:inherit]">Settings</h1>
-      <p className="mt-1 max-w-2xl text-sm text-[#50575e]">Delivery, payment and contact details. A saved change shows on the shop in about 2 minutes.</p>
+      <h1 className="text-adm-title font-semibold">Settings</h1>
+      <p className="mt-1 max-w-2xl text-sm text-adm-muted">Delivery, payment and contact details. A saved change shows on the shop in about 2 minutes.</p>
       {"problem" in result ? <Problem text={result.problem} /> : <SettingsForm start={result.settings} typed={typed} />}
     </>
   );
