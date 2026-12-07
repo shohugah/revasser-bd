@@ -8,6 +8,8 @@ export interface Product {
   category: string;
   categoryName: string;
   images: string[];
+  /** The owner's own descriptions of photos, by photo address. */
+  alts?: Record<string, string>;
   /** null: the owner has not set a price yet, so the piece cannot be ordered. */
   price: number | null;
   compareAt: number | null;

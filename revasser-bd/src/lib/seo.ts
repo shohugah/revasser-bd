@@ -12,10 +12,12 @@ export function pageMeta(automaticTitle: string, automaticDescription: string, p
   const custom = getPageSeo()[path];
   const title = custom?.title || automaticTitle;
   const description = cleanMeta(custom?.description || automaticDescription);
+  if (custom?.image) image = custom.image;
   return {
     title,
     description,
-    alternates: { canonical: path },
+    alternates: { canonical: custom?.canonical || path },
+    ...(custom?.hidden ? { robots: { index: false, follow: true } } : {}),
     openGraph: { title, description, url: path, siteName: "Revasser", locale: "en_BD", type: "website", images: [image] },
     twitter: { card: "summary_large_image", title, description, images: [image] },
   };

@@ -1,6 +1,6 @@
 import "server-only";
 import { commit, githubReady, GitHubError, readFile } from "./github";
-import { PAGE_SEO_FILE, pageSeoFrom, pageSeoProblem, pageSeoSame, type PageSeo, type PageSeoMap } from "./seo-pages";
+import { ALWAYS_LISTED, NO_SEO, PAGE_SEO_FILE, pageSeoEmpty, pageSeoFrom, pageSeoProblem, pageSeoSame, pageSeoValue, type PageSeo, type PageSeoMap } from "./seo-pages";
 
 // Custom titles and descriptions live in one file in the website's own files. Saving makes one
 // commit and Vercel rebuilds the site.
@@ -35,23 +35,41 @@ export async function readPageSeo(): Promise<{ map: PageSeoMap } | { problem: st
 export type PageSaveResult = { ok: true; value: PageSeo } | { ok: false; status: number; error: string; value?: PageSeo };
 
 class Stale extends Error {}
-const empty: PageSeo = { title: "", description: "" };
+/** What the shop knows now, so a choice cannot point at something that is not there. */
+export interface PageFacts { listed: string[]; images: string[] }
 
-/** `expected` is what the screen was showing for this page. Both fields empty goes back to automatic. */
-export async function savePageSeo(path: string, expected: PageSeo, next: PageSeo): Promise<PageSaveResult> {
+function choiceProblem(path: string, next: PageSeo, before: PageSeo, map: PageSeoMap, facts: PageFacts) {
+  if (next.hidden && ALWAYS_LISTED.includes(path)) return "This page must stay on Google.";
+  if (next.image && next.image !== before.image && !facts.images.includes(next.image)) return "Choose a share picture from the list.";
+  if (next.canonical && next.canonical !== before.canonical) {
+    if (ALWAYS_LISTED.includes(path)) return "This page must stay on Google.";
+    if (next.canonical === path || !facts.listed.includes(next.canonical)) return "Choose another page from the list as the main version.";
+    const target = map[next.canonical];
+    if (target?.hidden || target?.canonical) return "That page is hidden or points elsewhere, so it cannot be the main version.";
+    if (Object.entries(map).some(([other, v]) => other !== path && v.canonical === path)) return "Another page uses this one as its main version. Change that first.";
+  }
+  if (next.hidden && !before.hidden && Object.values(map).some((v) => v.canonical === path)) return "Another page uses this one as its main version. Change that first.";
+  return "";
+}
+
+/** `expected` is what the screen was showing for this page. Everything empty goes back to automatic. */
+export async function savePageSeo(path: string, expected: PageSeo, next: PageSeo, facts: PageFacts): Promise<PageSaveResult> {
   if (!githubReady()) return { ok: false, status: 503, error: NOT_SET_UP };
   try {
     const { sha, data, map } = await load();
-    const before = map[path] ?? empty;
+    const before = map[path] ?? NO_SEO;
     if (!pageSeoSame(before, expected)) return { ok: false, status: 409, error: CHANGED, value: before };
     const problem = pageSeoProblem(next);
     if (problem) return { ok: false, status: 400, error: problem };
-    const value = { title: next.title.trim(), description: next.description.trim() };
+    const refused = choiceProblem(path, next, before, map, facts);
+    if (refused) return { ok: false, status: 400, error: refused };
+    const value = pageSeoValue(path, next);
     if (pageSeoSame(before, value)) return { ok: true, value: before };
 
     const all = { ...data };
-    if (value.title || value.description) all[path] = value;
-    else delete all[path];
+    // Only the fields that are used are written.
+    if (pageSeoEmpty(value)) delete all[path];
+    else all[path] = Object.fromEntries(Object.entries(value).filter(([, v]) => v));
     const content = Buffer.from(`${JSON.stringify(all, null, 2)}\n`);
     await commit(`Admin: update SEO for ${path}`, [{ path: PAGE_SEO_FILE, content }], async () => {
       if (((await readFile(PAGE_SEO_FILE))?.sha ?? "") !== sha) throw new Stale();

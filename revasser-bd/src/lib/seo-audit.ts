@@ -54,6 +54,17 @@ export async function seoIssues(rows: SeoRow[], custom: PageSeoMap): Promise<Seo
   const descriptions = new Map<string, SeoRow>();
 
   for (const row of rows) {
+    const own = row.kind === "Home" ? undefined : custom[row.path];
+    if (own?.hidden) {
+      add("note", row, "You hid this page from Google.");
+      continue;
+    }
+    if (own?.canonical) {
+      const target = rows.find((r) => r.path === own.canonical);
+      if (!target || !target.listed || custom[target.path]?.hidden) add("error", row, `Its main version ${own.canonical} is not on Google. Edit this page and change it.`);
+      else add("note", row, `Google is asked to show ${own.canonical} instead.`);
+      continue;
+    }
     if (!row.listed) {
       add("note", row, "Has no products, so it is kept out of Google until it does.");
       continue;
