@@ -37,7 +37,7 @@ export function AccountView() {
                 <p className="mt-2 text-sm text-muted">{o.items.map((i) => `${i.quantity} × ${i.name}${i.option ? ` (${i.option})` : ""}`).join(", ")}</p>
                 <div className="mt-3 flex flex-wrap items-center gap-x-5 text-sm">
                   <span>Total ৳{o.total.toLocaleString("en-US")}</span>
-                  <Link href={`/track-order?ref=${encodeURIComponent(o.reference)}`} className="flex min-h-11 items-center underline underline-offset-4">Track this order</Link>
+                  <a href={`/track-order?ref=${encodeURIComponent(o.reference)}`} className="flex min-h-11 items-center underline underline-offset-4">Track this order</a>
                 </div>
               </li>
             ))}
