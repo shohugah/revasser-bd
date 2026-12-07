@@ -2,10 +2,11 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { getLiveContent } from "@/lib/content";
 import { pageMeta } from "@/lib/seo";
+import { FIXED_PAGES } from "@/lib/seo-pages";
 import { PageIntro } from "@/components/ui/PageIntro";
 import { Listing, ListingFallback } from "@/components/shop/Listing";
 
-export const metadata = pageMeta("Shop all", "Shop the Revasser edit: jewellery, fashion and accessories delivered across Bangladesh.", "/shop");
+export const metadata = pageMeta(FIXED_PAGES["/shop"].title, FIXED_PAGES["/shop"].description, "/shop");
 
 export default async function ShopPage() {
   const { products, headings: h, categories } = await getLiveContent();
