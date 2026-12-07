@@ -9,7 +9,7 @@ import { Freshness } from "@/components/admin/Pending";
 export default async function Coupons() {
   await requireAdmin();
   const [result, orders] = await Promise.all([listCoupons(), listOrders()]);
-  const title = <h1 className="text-2xl [font-family:inherit]">Coupons</h1>;
+  const title = <h1 className="text-adm-title font-semibold">Coupons</h1>;
   if ("problem" in result) return <>{title}<Problem text={result.problem} /></>;
   // How many orders used each code, without cancelled and returned ones. Unknown if orders cannot be read.
   let used: Record<string, number> | null = null;
