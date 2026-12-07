@@ -6,7 +6,7 @@ import { Problem } from "@/components/admin/Widgets";
 import { PhotoAlts } from "@/components/admin/PhotoAlts";
 
 export default async function PhotoDescriptions() {
-  await requireAdmin();
+  await requireAdmin("website");
   const result = await readAlts();
   return (
     <>
