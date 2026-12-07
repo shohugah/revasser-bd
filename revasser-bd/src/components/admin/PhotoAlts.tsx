@@ -2,9 +2,9 @@
 
 import { useState } from "react";
 import { MAX_ALT } from "@/lib/seo-rules";
+import { input, primary } from "@/components/admin/ui";
 
-const input = "mt-1 min-h-11 w-full border border-[#8c8f94] bg-white px-3 text-base";
-const button = "min-h-11 border border-[#2271b1] bg-[#2271b1] px-4 text-sm text-white disabled:opacity-50";
+const button = primary;
 
 function Photo({ src, name, start }: { src: string; name: string; start: string }) {
   const [saved, setSaved] = useState(start);
@@ -38,15 +38,15 @@ function Photo({ src, name, start }: { src: string; name: string; start: string 
 
   return (
     <li data-src={src} className="flex gap-3 p-3">
-      <img src={src} alt="" loading="lazy" className="h-20 w-20 shrink-0 border border-[#dcdcde] object-cover" />
+      <img src={src} alt="" loading="lazy" className="h-20 w-20 shrink-0 border border-adm-line object-cover" />
       <form onSubmit={save} noValidate className="min-w-0 flex-1">
         <label className="block text-sm">{name}
           <input value={text} onChange={(e) => { setText(e.target.value); setMessage(""); setError(""); }} maxLength={MAX_ALT} placeholder="What the photo shows" className={input} />
         </label>
         <div className="mt-2 flex flex-wrap items-center gap-3">
           <button disabled={busy || !changed} aria-label={`Save description of ${name}`} className={button}>{busy ? "Saving…" : "Save"}</button>
-          <span role="status" className="text-sm text-[#007017]">{message}</span>
-          {error && <span role="alert" className="text-sm text-[#b32d2e]">{error}</span>}
+          <span role="status" className="text-sm text-adm-ok">{message}</span>
+          {error && <span role="alert" className="text-sm text-adm-bad">{error}</span>}
         </div>
       </form>
     </li>
@@ -67,9 +67,9 @@ export function PhotoAlts({ photos }: { photos: { src: string; name: string; alt
         <input type="checkbox" checked={missing} onChange={(e) => setMissing(e.target.checked)} className="h-5 w-5" />
         Only photos without my own description
       </label>
-      <ul aria-label="Photos" className="mt-2 divide-y divide-[#dcdcde] border border-[#c3c4c7] bg-white">
+      <ul aria-label="Photos" className="mt-2 divide-y divide-adm-line overflow-hidden rounded-card border border-adm-line bg-adm-surface shadow-card">
         {list.map((p) => <Photo key={p.src} src={p.src} name={p.name} start={p.alt} />)}
-        {!list.length && <li className="p-4 text-sm text-[#646970]">No photo matches.</li>}
+        {!list.length && <li className="p-4 text-sm text-adm-muted">No photo matches.</li>}
       </ul>
     </div>
   );

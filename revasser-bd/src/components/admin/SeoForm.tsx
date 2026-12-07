@@ -2,11 +2,8 @@
 
 import { useState } from "react";
 import { SEO_LIMITS, SEO_SHOWN, seoChanged, seoProblem, seoTidy, type SeoText } from "@/lib/seo-edit";
+import { heading, input, note, panel, primary, secondary } from "@/components/admin/ui";
 
-const input = "mt-1 min-h-11 w-full border border-[#8c8f94] bg-white px-3 text-base";
-const panel = "grid gap-3 border border-[#c3c4c7] bg-white p-4";
-const heading = "text-base font-semibold [font-family:inherit]";
-const note = "block text-xs text-[#646970]";
 
 const cut = (text: string, max: number) => (text.length > max ? `${text.slice(0, max).trimEnd()}…` : text);
 
@@ -76,7 +73,7 @@ export function SeoForm({ start, image }: { start: SeoText; image: string }) {
         </label>
         <figure>
           <figcaption className={note}>Roughly how it looks on Google</figcaption>
-          <div data-testid="google-preview" className="mt-1 border border-[#dcdcde] p-3">
+          <div data-testid="google-preview" className="mt-1 border border-adm-line p-3">
             <p className="text-xs text-[#4d5156]">www.revasserbd.shop</p>
             <p className="[overflow-wrap:anywhere] text-lg leading-snug text-[#1a0dab]">{cut(next.title, SEO_SHOWN.title)}</p>
             <p className="mt-1 [overflow-wrap:anywhere] text-sm text-[#4d5156]">{cut(next.description, SEO_SHOWN.description)}</p>
@@ -93,7 +90,7 @@ export function SeoForm({ start, image }: { start: SeoText; image: string }) {
         </label>
         <figure>
           <figcaption className={note}>Roughly how it looks on Facebook or WhatsApp</figcaption>
-          <div data-testid="share-preview" className="mt-1 max-w-sm border border-[#dcdcde]">
+          <div data-testid="share-preview" className="mt-1 max-w-sm border border-adm-line">
             <img src={image} alt="" className="aspect-[1200/630] w-full object-cover" />
             <div className="bg-[#f0f2f5] p-3">
               <p className="[overflow-wrap:anywhere] text-sm font-semibold">{next.title}</p>
@@ -103,14 +100,14 @@ export function SeoForm({ start, image }: { start: SeoText; image: string }) {
         </figure>
       </section>
 
-      <p role="status" className={done ? "border border-[#c3c4c7] border-l-4 border-l-[#00a32a] bg-white p-3 text-sm" : "sr-only"}>{done}</p>
-      {error && <p role="alert" className="border border-[#c3c4c7] border-l-4 border-l-[#d63638] bg-white p-3 text-sm">{error}</p>}
+      <p role="status" className={done ? "rounded-ctl border border-adm-line border-l-4 border-l-adm-ok bg-white p-3 text-sm" : "sr-only"}>{done}</p>
+      {error && <p role="alert" className="rounded-ctl border border-adm-line border-l-4 border-l-adm-bad bg-white p-3 text-sm">{error}</p>}
       <div className="flex flex-wrap items-center gap-3">
-        <button disabled={busy || !changed.length} className="min-h-11 border border-[#2271b1] bg-[#2271b1] px-4 text-sm text-white disabled:opacity-50">{busy ? "Saving…" : "Save SEO"}</button>
+        <button disabled={busy || !changed.length} className={primary}>{busy ? "Saving…" : "Save SEO"}</button>
         {changed.length > 0 && (
-          <button type="button" disabled={busy} onClick={() => { reset(saved); setError(""); }} className="min-h-11 border border-[#2271b1] bg-white px-4 text-sm text-[#2271b1]">Undo changes</button>
+          <button type="button" disabled={busy} onClick={() => { reset(saved); setError(""); }} className={secondary}>Undo changes</button>
         )}
-        <span className="text-sm text-[#646970]">{changed.length ? "Not saved yet." : "No changes."}</span>
+        <span className="text-sm text-adm-muted">{changed.length ? "Not saved yet." : "No changes."}</span>
       </div>
     </form>
   );

@@ -2,15 +2,14 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { ImageOff } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { AVAILABILITY, FIELDS, problemWith, shopState, type Field, type SheetProduct } from "@/lib/product-edit";
+import { badge, chip, chips, input, primary, search as searchBox, secondary, toast, tone } from "@/components/admin/ui";
 
 type Row = SheetProduct & { onSite: boolean };
 const FILTERS = ["All", "Stock Out", "Low Stock", "Hidden"] as const;
 const taka = (n: number | null) => (n === null ? "—" : `Tk ${n.toLocaleString("en-US")}`);
-const input = "mt-1 block min-h-11 w-full border border-[#8c8f94] bg-white px-3 text-base";
-const primary = "min-h-11 bg-[#2271b1] px-5 text-sm text-white disabled:opacity-50";
-const secondary = "min-h-11 border border-[#2271b1] bg-white px-4 text-sm text-[#2271b1]";
 
 export function ProductEditor({ rows }: { rows: Row[] }) {
   const router = useRouter();
@@ -28,35 +27,40 @@ export function ProductEditor({ rows }: { rows: Row[] }) {
   return (
     <>
       <div className="mt-4 flex flex-wrap items-center gap-2">
-        {FILTERS.map((f) => (
-          <button key={f} onClick={() => setFilter(f)} aria-pressed={filter === f} className={`min-h-10 border px-3 text-sm ${filter === f ? "border-[#2271b1] bg-[#2271b1] text-white" : "border-[#c3c4c7] bg-white text-[#2271b1]"}`}>
-            {f} ({f === "All" ? list.length : list.filter((p) => shopState(p) === f).length})
-          </button>
-        ))}
-        <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search products" aria-label="Search products" className="min-h-10 w-full border border-[#8c8f94] bg-white px-3 text-base sm:ml-auto sm:w-64" />
+        <div className={chips}>
+          {FILTERS.map((f) => (
+            <button key={f} onClick={() => setFilter(f)} aria-pressed={filter === f} className={chip(filter === f)}>
+              {f} ({f === "All" ? list.length : list.filter((p) => shopState(p) === f).length})
+            </button>
+          ))}
+        </div>
+        <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search products" aria-label="Search products" className={`${searchBox} sm:ml-auto sm:w-64`} />
       </div>
-      <p role="status" className="mt-2 min-h-5 text-sm text-[#007017]">{saved}</p>
-      <ul className="divide-y divide-[#dcdcde] border border-[#c3c4c7] bg-white">
+      <p role="status" className={saved ? toast : "sr-only"}>{saved}</p>
+      <div className="mt-3" />
+      <ul className="divide-y divide-adm-line overflow-hidden rounded-card border border-adm-line bg-adm-surface shadow-card">
         {shown.map((p) => {
           const state = shopState(p);
           return (
             <li key={p.id} data-id={p.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 p-3">
-              {p.image ? <img src={p.image} alt="" width={56} height={56} loading="lazy" className="h-14 w-14 shrink-0 object-cover" /> : <span className="h-14 w-14 shrink-0 bg-[#f0f0f1]" />}
+              {p.image ? <img src={p.image} alt="" width={56} height={56} loading="lazy" className="h-14 w-14 shrink-0 rounded-ctl object-cover" /> : <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-ctl bg-adm-subtle text-adm-muted"><ImageOff aria-hidden="true" className="h-5 w-5" /><span className="sr-only">No photo</span></span>}
               <div className="min-w-0 flex-1 basis-40">
                 <p className="break-words font-semibold">{p.name || p.id}</p>
-                <p className="text-xs text-[#646970]">{p.category}{p.onSite ? "" : " · not on website"}</p>
+                <p className="text-xs text-adm-muted">{p.category}{p.onSite ? "" : " · not on website"}</p>
               </div>
-              <p className="w-28 text-sm tabular-nums">
-                {p.promo !== null && p.regular !== null && p.promo < p.regular ? <><s className="text-[#646970]">{taka(p.regular)}</s><br />{taka(p.promo)}</> : taka(p.regular)}
+              <p className="text-sm tabular-nums sm:w-28">
+                {p.promo !== null && p.regular !== null && p.promo < p.regular ? <><s className="text-adm-muted">{taka(p.regular)}</s><br />{taka(p.promo)} <span className={`${badge} ${tone.info}`}>Sale</span></> : taka(p.regular)}
               </p>
-              <p className="w-20 text-sm tabular-nums">Stock: {p.stock ?? "—"}</p>
-              <p className={`w-28 text-sm ${state === "Stock Out" ? "text-[#b32d2e]" : state === "Low Stock" ? "text-[#8a5700]" : state === "Hidden" ? "text-[#646970]" : "text-[#007017]"}`}>{state}</p>
-              <button onClick={() => { setSaved(""); setEditing(p); }} className={secondary} aria-label={`Edit ${p.name || p.id}`}>Edit</button>
-              {p.onSite && <Link href={`/admin/products/${p.id}`} className={`${secondary} flex items-center`} aria-label={`Photos and details of ${p.name || p.id}`}>Photos &amp; details</Link>}
+              <p className="text-sm tabular-nums sm:w-20">Stock: {p.stock ?? "—"}</p>
+              <p className={`text-sm font-medium sm:w-28 ${state === "Stock Out" ? "text-adm-bad" : state === "Low Stock" ? "text-adm-warn" : state === "Hidden" ? "text-adm-muted" : "text-adm-ok"}`}>{state}</p>
+              <div className="flex gap-2">
+                <button onClick={() => { setSaved(""); setEditing(p); }} className={secondary} aria-label={`Edit ${p.name || p.id}`}>Edit</button>
+                {p.onSite && <Link href={`/admin/products/${p.id}`} className={`${secondary} flex items-center`} aria-label={`Photos and details of ${p.name || p.id}`}>Photos &amp; details</Link>}
+              </div>
             </li>
           );
         })}
-        {!shown.length && <li className="p-4 text-sm text-[#646970]">No products match.</li>}
+        {!shown.length && <li className="p-4 text-sm text-adm-muted">No products match.</li>}
       </ul>
       {editing && (
         <EditDialog
@@ -121,14 +125,14 @@ function EditDialog({ start, onClose, onChanged, onSaved }: { start: Row; onClos
     <label className="block text-sm font-semibold">
       {label}
       <input className={input} value={form[key]} inputMode={key === "name" ? "text" : "numeric"} maxLength={key === "name" ? 120 : 9} onChange={(e) => setForm({ ...form, [key]: e.target.value })} />
-      {hint && <span className="mt-1 block text-xs font-normal text-[#646970]">{hint}</span>}
+      {hint && <span className="mt-1 block text-xs font-normal text-adm-muted">{hint}</span>}
     </label>
   );
 
   return (
-    <dialog ref={dialog} onCancel={(e) => { e.preventDefault(); if (!busy) onClose(); }} aria-label={`Edit ${start.name || start.id}`} className="m-auto max-h-[92svh] w-[min(32rem,94vw)] overflow-y-auto border border-[#c3c4c7] bg-white p-0 text-[#1d2327] backdrop:bg-black/50">
+    <dialog ref={dialog} onCancel={(e) => { e.preventDefault(); if (!busy) onClose(); }} aria-label={`Edit ${start.name || start.id}`} className="m-auto max-h-[92svh] w-[min(32rem,94vw)] overflow-y-auto rounded-card border border-adm-line bg-adm-surface shadow-card p-0 text-adm-text backdrop:bg-black/50">
       <form onSubmit={save} onChange={() => setError("")} className="space-y-4 p-5">
-        <h2 className="text-lg font-semibold [font-family:inherit]">Edit product</h2>
+        <h2 className="text-lg font-semibold">Edit product</h2>
         {field("name", "Name")}
         <div className="grid grid-cols-2 gap-3">
           {field("regular", "Price (Tk)", "Empty shows Stock Out")}
@@ -146,7 +150,7 @@ function EditDialog({ start, onClose, onChanged, onSaved }: { start: Row; onClos
           <input type="checkbox" className="h-5 w-5" checked={form.show} onChange={(e) => setForm({ ...form, show: e.target.checked })} />
           Show on website
         </label>
-        {error && <p role="alert" className="border-l-4 border-[#d63638] bg-[#fcf0f1] p-3 text-sm">{error}</p>}
+        {error && <p role="alert" className="rounded-ctl border-l-4 border-adm-bad bg-adm-bad-bg p-3 text-sm">{error}</p>}
         <div className="flex justify-end gap-2">
           <button type="button" onClick={onClose} disabled={busy} className={secondary}>Cancel</button>
           <button type="submit" disabled={busy || !changed.length} className={primary}>{busy ? "Saving…" : "Save changes"}</button>

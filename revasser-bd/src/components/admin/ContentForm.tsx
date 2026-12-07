@@ -5,9 +5,8 @@ import { useRouter } from "next/navigation";
 import { MAX_REQUEST_BYTES } from "@/lib/catalog-edit";
 import { changedIn, nameOf, tidyValues, valuesProblem, type Field, type Values } from "@/lib/home-edit";
 import { shrink } from "./shrink";
+import { input, note, primary, secondary } from "@/components/admin/ui";
 
-const input = "mt-1 min-h-11 w-full border border-[#8c8f94] bg-white px-3 text-base";
-const note = "block text-xs text-[#646970]";
 
 type Props = { area: string; note?: string; places: { id: string; name: string }[]; fields: Field[]; start: Values };
 
@@ -84,7 +83,7 @@ export function ContentForm({ area, note: areaNote, places, fields, start }: Pro
       return (
         <div className="text-sm">
           <p>{f.label}</p>
-          {text ? <img src={picture(text)} alt={nameOf(f)} className="mt-1 max-h-48 max-w-full border border-[#dcdcde] object-contain" /> : <p className={note}>No photo.</p>}
+          {text ? <img src={picture(text)} alt={nameOf(f)} className="mt-1 max-h-48 max-w-full border border-adm-line object-contain" /> : <p className={note}>No photo.</p>}
           <label className="mt-2 block">
             <span className={note}>Choose a new photo{f.hint ? `. ${f.hint}` : "."}</span>
             <input type="file" accept="image/jpeg,image/png,image/webp" aria-label={`New photo for ${nameOf(f)}`} className="mt-1 block w-full text-sm" onChange={(e) => { choose(f.key, e.target.files?.[0]); e.target.value = ""; }} />
@@ -112,25 +111,25 @@ export function ContentForm({ area, note: areaNote, places, fields, start }: Pro
         </select>
         {changed.length > 0 && <span className={note}>Save or undo your changes before choosing another part.</span>}
       </label>
-      {areaNote && <p className="mt-3 border border-[#c3c4c7] border-l-4 border-l-[#72aee6] bg-white p-3 text-sm">{areaNote}</p>}
+      {areaNote && <p className="mt-3 rounded-ctl border border-adm-line border-l-4 border-l-adm-info bg-white p-3 text-sm">{areaNote}</p>}
       <form onSubmit={save} noValidate className="mt-3 grid gap-4">
-        <div className="grid gap-3 border border-[#c3c4c7] bg-white p-4">
+        <div className="grid gap-3 rounded-card border border-adm-line bg-adm-surface shadow-card p-4">
           {fields.map((f) => (
             <div key={f.key} className="min-w-0">
-              {f.group && <h2 className="mb-2 border-t border-[#dcdcde] pt-3 text-base font-semibold [font-family:inherit]">{f.group}</h2>}
+              {f.group && <h2 className="mb-2 border-t border-adm-line pt-3 text-base font-semibold">{f.group}</h2>}
               {control(f)}
             </div>
           ))}
-          {!fields.length && <p className="text-sm text-[#646970]">There is nothing to change here yet.</p>}
+          {!fields.length && <p className="text-sm text-adm-muted">There is nothing to change here yet.</p>}
         </div>
-        <p role="status" className={done ? "border border-[#c3c4c7] border-l-4 border-l-[#00a32a] bg-white p-3 text-sm" : "sr-only"}>{done}</p>
-        {error && <p role="alert" className="border border-[#c3c4c7] border-l-4 border-l-[#d63638] bg-white p-3 text-sm">{error}</p>}
+        <p role="status" className={done ? "rounded-ctl border border-adm-line border-l-4 border-l-adm-ok bg-white p-3 text-sm" : "sr-only"}>{done}</p>
+        {error && <p role="alert" className="rounded-ctl border border-adm-line border-l-4 border-l-adm-bad bg-white p-3 text-sm">{error}</p>}
         <div className="flex flex-wrap items-center gap-3">
-          <button disabled={busy || !changed.length} className="min-h-11 border border-[#2271b1] bg-[#2271b1] px-4 text-sm text-white disabled:opacity-50">{busy ? "Saving…" : "Save changes"}</button>
+          <button disabled={busy || !changed.length} className={primary}>{busy ? "Saving…" : "Save changes"}</button>
           {changed.length > 0 && (
-            <button type="button" disabled={busy} onClick={() => { setForm(saved); setUploads({}); setError(""); }} className="min-h-11 border border-[#2271b1] bg-white px-4 text-sm text-[#2271b1]">Undo changes</button>
+            <button type="button" disabled={busy} onClick={() => { setForm(saved); setUploads({}); setError(""); }} className={secondary}>Undo changes</button>
           )}
-          <span className="text-sm text-[#646970]">{changed.length ? "Not saved yet." : "No changes."}</span>
+          <span className="text-sm text-adm-muted">{changed.length ? "Not saved yet." : "No changes."}</span>
         </div>
       </form>
     </div>

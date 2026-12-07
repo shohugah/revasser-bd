@@ -2,12 +2,9 @@
 
 import { useState } from "react";
 import { changedKeys, localNumber, settingsProblem, tidy, type Settings } from "@/lib/settings-edit";
+import { heading, input, note, panel, primary, secondary, warnBox } from "@/components/admin/ui";
 
-const input = "mt-1 min-h-11 w-full border border-[#8c8f94] bg-white px-3 text-base";
-const panel = "grid gap-3 border border-[#c3c4c7] bg-white p-4";
-const heading = "text-base font-semibold [font-family:inherit]";
-const note = "block text-xs text-[#646970]";
-const warning = "border border-[#c3c4c7] border-l-4 border-l-[#dba617] bg-white p-3 text-sm";
+const warning = warnBox;
 
 // Fees are kept as typed while editing, so an empty box stays empty.
 type Form = Omit<Settings, "insideFee" | "outsideFee"> & { insideFee: string; outsideFee: string };
@@ -119,14 +116,14 @@ export function SettingsForm({ start, typed }: { start: Settings; typed: string[
         {box("tiktok", "TikTok link", { inputMode: "url" }, "Empty hides the link.")}
       </section>
 
-      <p role="status" className={done ? "border border-[#c3c4c7] border-l-4 border-l-[#00a32a] bg-white p-3 text-sm" : "sr-only"}>{done}</p>
-      {error && <p role="alert" className="border border-[#c3c4c7] border-l-4 border-l-[#d63638] bg-white p-3 text-sm">{error}</p>}
+      <p role="status" className={done ? "rounded-ctl border border-adm-line border-l-4 border-l-adm-ok bg-white p-3 text-sm" : "sr-only"}>{done}</p>
+      {error && <p role="alert" className="rounded-ctl border border-adm-line border-l-4 border-l-adm-bad bg-white p-3 text-sm">{error}</p>}
       <div className="flex flex-wrap items-center gap-3">
-        <button disabled={busy || !changed.length} className="min-h-11 border border-[#2271b1] bg-[#2271b1] px-4 text-sm text-white disabled:opacity-50">{busy ? "Saving…" : "Save settings"}</button>
+        <button disabled={busy || !changed.length} className={primary}>{busy ? "Saving…" : "Save settings"}</button>
         {changed.length > 0 && (
-          <button type="button" disabled={busy} onClick={() => { reset(saved); setError(""); }} className="min-h-11 border border-[#2271b1] bg-white px-4 text-sm text-[#2271b1]">Undo changes</button>
+          <button type="button" disabled={busy} onClick={() => { reset(saved); setError(""); }} className={secondary}>Undo changes</button>
         )}
-        <span className="text-sm text-[#646970]">{changed.length ? "Not saved yet." : "No changes."}</span>
+        <span className="text-sm text-adm-muted">{changed.length ? "Not saved yet." : "No changes."}</span>
       </div>
     </form>
   );

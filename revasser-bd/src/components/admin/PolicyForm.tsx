@@ -3,11 +3,8 @@
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { CODES, LIMITS, MAX_SECTIONS, policyProblem, policyTidy, samePage, type PolicyPage } from "@/lib/policy-edit";
+import { danger, input, note, panel, primary, secondary } from "@/components/admin/ui";
 
-const input = "mt-1 min-h-11 w-full border border-[#8c8f94] bg-white px-3 text-base";
-const secondary = "min-h-11 border border-[#2271b1] bg-white px-4 text-sm text-[#2271b1] disabled:opacity-50";
-const note = "block text-xs text-[#646970]";
-const panel = "grid gap-3 border border-[#c3c4c7] bg-white p-4";
 
 type Props = { id: string; places: { id: string; name: string }[]; start: PolicyPage; filled: Record<string, string>; fees: string };
 
@@ -60,7 +57,7 @@ export function PolicyForm({ id, places, start, filled, fees }: Props) {
         </select>
         {changed && <span className={note}>Save or undo your changes before choosing another page.</span>}
       </label>
-      <div className="mt-3 border border-[#c3c4c7] border-l-4 border-l-[#72aee6] bg-white p-3 text-sm">
+      <div className="mt-3 rounded-ctl border border-adm-line border-l-4 border-l-adm-info bg-white p-3 text-sm">
         <p>Type these codes and the website fills in your current settings: {CODES.map((c) => `{${c}}`).join(" ")}. Delivery fees are now {fees}.</p>
         {id === "privacy" && <p className="mt-1">Google sign-in links to this page. Keep it true to what your website does.</p>}
       </div>
@@ -76,7 +73,7 @@ export function PolicyForm({ id, places, start, filled, fees }: Props) {
         {form.sections.map((s, i) => (
           <fieldset key={s.key} className={`${panel} min-w-0`}>
             <legend className="sr-only">Section {i + 1}</legend>
-            <h2 aria-hidden="true" className="text-base font-semibold [font-family:inherit]">Section {i + 1}</h2>
+            <h2 aria-hidden="true" className="text-base font-semibold">Section {i + 1}</h2>
             <label className="text-sm">Heading
               <input value={s.title} onChange={(e) => section(s.key, { title: e.target.value })} maxLength={LIMITS.heading} className={input} />
             </label>
@@ -86,36 +83,36 @@ export function PolicyForm({ id, places, start, filled, fees }: Props) {
             {removing === s.key ? (
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-sm">Remove this section?</span>
-                <button type="button" onClick={() => { edit({ sections: form.sections.filter((x) => x.key !== s.key) }); setRemoving(null); }} className="min-h-11 border border-[#b32d2e] bg-white px-4 text-sm text-[#b32d2e]">Yes, remove</button>
+                <button type="button" onClick={() => { edit({ sections: form.sections.filter((x) => x.key !== s.key) }); setRemoving(null); }} className={danger}>Yes, remove</button>
                 <button type="button" onClick={() => setRemoving(null)} className={secondary}>Keep it</button>
               </div>
             ) : (
-              <button type="button" disabled={busy || form.sections.length < 2} onClick={() => setRemoving(s.key)} aria-label={`Remove section ${i + 1}`} className="min-h-11 justify-self-start border border-[#b32d2e] bg-white px-4 text-sm text-[#b32d2e] disabled:opacity-50">Remove section</button>
+              <button type="button" disabled={busy || form.sections.length < 2} onClick={() => setRemoving(s.key)} aria-label={`Remove section ${i + 1}`} className={`justify-self-start ${danger}`}>Remove section</button>
             )}
           </fieldset>
         ))}
         <button type="button" disabled={busy || form.sections.length >= MAX_SECTIONS} onClick={() => edit({ sections: [...form.sections, { title: "", text: "", key: nextKey.current++ }] })} className={`justify-self-start ${secondary}`}>Add section</button>
 
-        <details className="border border-[#c3c4c7] bg-white p-4">
+        <details className="rounded-card border border-adm-line bg-adm-surface shadow-card p-4">
           <summary className="min-h-11 cursor-pointer text-sm font-semibold">See how it will read</summary>
           <div data-testid="policy-preview" className="grid gap-3 [overflow-wrap:anywhere]">
             <p className="text-xl">{fill(next.title)}</p>
-            <p className="text-sm text-[#50575e]">{fill(next.intro)}</p>
+            <p className="text-sm text-adm-muted">{fill(next.intro)}</p>
             {next.sections.map((s, i) => (
-              <div key={i} className="border-t border-[#dcdcde] pt-3">
+              <div key={i} className="border-t border-adm-line pt-3">
                 <p className="font-semibold">{fill(s.title)}</p>
-                <p className="whitespace-pre-line text-sm text-[#50575e]">{fill(s.text)}</p>
+                <p className="whitespace-pre-line text-sm text-adm-muted">{fill(s.text)}</p>
               </div>
             ))}
           </div>
         </details>
 
-        <p role="status" className={done ? "border border-[#c3c4c7] border-l-4 border-l-[#00a32a] bg-white p-3 text-sm" : "sr-only"}>{done}</p>
-        {error && <p role="alert" className="border border-[#c3c4c7] border-l-4 border-l-[#d63638] bg-white p-3 text-sm">{error}</p>}
+        <p role="status" className={done ? "rounded-ctl border border-adm-line border-l-4 border-l-adm-ok bg-white p-3 text-sm" : "sr-only"}>{done}</p>
+        {error && <p role="alert" className="rounded-ctl border border-adm-line border-l-4 border-l-adm-bad bg-white p-3 text-sm">{error}</p>}
         <div className="flex flex-wrap items-center gap-3">
-          <button disabled={busy || !changed} className="min-h-11 border border-[#2271b1] bg-[#2271b1] px-4 text-sm text-white disabled:opacity-50">{busy ? "Saving…" : "Save page"}</button>
+          <button disabled={busy || !changed} className={primary}>{busy ? "Saving…" : "Save page"}</button>
           {changed && <button type="button" disabled={busy} onClick={() => { reset(saved); setError(""); }} className={secondary}>Undo changes</button>}
-          <span className="text-sm text-[#646970]">{changed ? "Not saved yet." : "No changes."}</span>
+          <span className="text-sm text-adm-muted">{changed ? "Not saved yet." : "No changes."}</span>
         </div>
       </form>
     </div>

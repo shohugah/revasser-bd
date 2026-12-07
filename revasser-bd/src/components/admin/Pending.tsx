@@ -36,13 +36,13 @@ export function Freshness({ at }: { at: number }) {
   }
 
   return (
-    <p className="print:hidden mt-1 flex flex-wrap items-center gap-x-3 text-sm text-[#50575e]">
+    <p className="print:hidden mt-1 flex flex-wrap items-center gap-x-3 text-sm text-adm-muted">
       <span>Sheet read at {time}</span>
-      <button type="button" onClick={refresh} disabled={busy} className="flex min-h-10 items-center gap-1.5 text-[#2271b1] underline disabled:opacity-50">
+      <button type="button" onClick={refresh} disabled={busy} className="flex min-h-10 items-center gap-1.5 text-adm-brand underline disabled:opacity-50">
         <RefreshCw className={`h-4 w-4 ${busy ? "animate-spin" : ""}`} />
         Refresh
       </button>
-      {error && <span role="alert" className="text-[#b32d2e]">{error}</span>}
+      {error && <span role="alert" className="text-adm-bad">{error}</span>}
     </p>
   );
 }
