@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { currentAdmin, tooMany } from "@/lib/admin";
+import { can } from "@/lib/roles";
 import { saveProduct } from "@/lib/admin-products";
 import { forgetAdminSheet } from "@/lib/admin-sheet";
 import { FIELDS, problemWith, type Field, type SheetProduct } from "@/lib/product-edit";
@@ -14,6 +15,7 @@ export async function POST(req: NextRequest) {
   if (!origin || new URL(origin).host !== req.headers.get("host")) return fail("Not allowed.", 403);
   const admin = await currentAdmin();
   if (!admin) return fail("Please sign in again.", 401);
+  if (!can(admin.roles, "products")) return fail("Your account is not allowed to do this.", 403);
   if (tooMany(`admin-save:${admin.email}`, 120)) return fail("Too many changes at once. Please wait a few minutes.", 429);
 
   let id: string, expected: Record<string, unknown>, changes: Record<string, unknown>;
