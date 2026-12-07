@@ -1,4 +1,7 @@
+import Link from "next/link";
 import { requireAdmin } from "@/lib/admin";
+import { readSeoFiles } from "@/lib/admin-seo-files";
+import { siteImages } from "@/lib/seo-images";
 import { readSeo } from "@/lib/admin-seo";
 import { readPageSeo } from "@/lib/admin-seo-pages";
 import { getSeo } from "@/lib/content";
@@ -7,6 +10,7 @@ import { seoIssues, seoRows, type SeoIssue } from "@/lib/seo-audit";
 import { Problem, Stat } from "@/components/admin/Widgets";
 import { SeoForm } from "@/components/admin/SeoForm";
 import { SeoPages } from "@/components/admin/SeoPages";
+import { Blocked, Redirects } from "@/components/admin/SeoRules";
 
 const heading = "mt-8 text-lg font-semibold [font-family:inherit]";
 const LEVEL: Record<SeoIssue["level"], { label: string; style: string }> = {
@@ -17,9 +21,14 @@ const LEVEL: Record<SeoIssue["level"], { label: string; style: string }> = {
 
 export default async function SeoPage() {
   await requireAdmin();
-  const [result, pages, rows] = await Promise.all([readSeo(), readPageSeo(), seoRows()]);
+  const [result, pages, rows, files] = await Promise.all([readSeo(), readPageSeo(), seoRows(), readSeoFiles()]);
   const custom = "map" in pages ? pages.map : {};
   const issues = await seoIssues(rows, custom);
+  if ("redirects" in files) {
+    for (const r of files.redirects.filter((r) => !rows.some((row) => row.path === r.to))) issues.unshift({ level: "error", path: r.from, name: "Redirect", text: `Sends visitors to ${r.to}, which is not a page any more.` });
+  }
+  const images = siteImages();
+  const paths = rows.map((r) => r.path);
   const count = (level: SeoIssue["level"]) => issues.filter((i) => i.level === level).length;
   const entries = rows.filter((r) => r.kind !== "Home").map((r) => ({ ...r, custom: custom[r.path] ?? { title: "", description: "" } }));
 
@@ -53,7 +62,21 @@ export default async function SeoPage() {
 
       <h2 className={heading}>Pages</h2>
       <p className="mt-1 max-w-2xl text-sm text-[#50575e]">Give any page its own title and description. Leave them empty to keep the automatic text.</p>
-      {"problem" in pages ? <Problem text={pages.problem} /> : <SeoPages start={entries} siteName={getSeo().siteName || "Revasser"} />}
+      {"problem" in pages ? <Problem text={pages.problem} /> : <SeoPages start={entries} siteName={getSeo().siteName || "Revasser"} images={images.map((i) => ({ value: i.src, name: i.name }))} />}
+
+      <h2 className={heading}>Photo descriptions</h2>
+      <p className="mt-1 max-w-2xl text-sm text-[#50575e]">{images.filter((i) => i.describable).length} photos can have their own description.</p>
+      <p className="mt-2"><Link href="/admin/seo/images" className="inline-flex min-h-11 items-center border border-[#2271b1] bg-white px-4 text-sm text-[#2271b1]">Edit photo descriptions</Link></p>
+
+      <h2 className={heading}>Redirects</h2>
+      <p className="mt-1 max-w-2xl text-sm text-[#50575e]">When a product or page is removed, send its old address somewhere useful.</p>
+      {"problem" in files ? <Problem text={files.problem} /> : <Redirects start={files.redirects} pages={paths} />}
+
+      <h2 className={heading}>Sitemap and robots.txt</h2>
+      <p className="mt-1 max-w-2xl text-sm text-[#50575e]">
+        The <a href="/sitemap.xml" target="_blank" rel="noopener noreferrer" className="text-[#2271b1] underline">sitemap</a> is made automatically from your pages; hide a page above to leave it out.
+      </p>
+      {"problem" in files ? null : <Blocked start={files.blocked} pages={paths} />}
 
       <h2 className={heading}>Home page and sharing</h2>
       {"problem" in result ? <Problem text={result.problem} /> : <SeoForm start={result.seo} image={OG_IMAGE} />}
