@@ -24,11 +24,11 @@ export const isAdminEmail = (email: string) => rolesOf(email).length > 0;
 // Sign-in stays closed until an owner is named.
 export const adminReady = () => emailList(process.env.ADMIN_EMAILS).length > 0 && !!key();
 
-// ADMIN_SESSION_SECRET (a Vercel setting) keeps the admin sign-in apart from the order secret.
-// Without it the order secret is used, as before.
+// ADMIN_SESSION_SECRET (a Vercel setting, 32+ characters) signs admin sign-ins. It is kept apart
+// from ORDERS_SECRET, which the Google Sheet also holds, so the sheet's secret cannot make an admin
+// sign-in. Without it, admin sign-in stays off.
 function key() {
-  const own = process.env.ADMIN_SESSION_SECRET?.trim() ?? "";
-  const secret = own.length >= 32 ? own : process.env.ORDERS_SECRET?.trim() ?? "";
+  const secret = process.env.ADMIN_SESSION_SECRET?.trim() ?? "";
   return secret.length >= 32 ? crypto.createHmac("sha256", secret).update("revasser-admin-v1").digest() : null;
 }
 const sign = (data: string, k: Buffer) => crypto.createHmac("sha256", k).update(data).digest("base64url");
