@@ -88,7 +88,18 @@ function doPost(e) {
 function create_(o) {
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
+  // The website sends one key per checkout. If the same key comes back (the shopper pressed again
+  // after a slow answer), the first order is returned instead of saving a second one.
+  const cache = CacheService.getScriptCache();
+  const requestKey = /^[A-Za-z0-9-]{16,64}$/.test(String(o.requestId || '')) ? 'order-request:' + o.requestId : '';
   try {
+    if (requestKey) {
+      const seen = cache.get(requestKey);
+      if (seen) {
+        const first = JSON.parse(seen);
+        return { ok: true, repeat: true, orderNo: first.orderNo, total: first.total };
+      }
+    }
     const lines = Array.isArray(o.lines) ? o.lines : [];
     // Firm limits against flooding, checked under the lock before anything is changed.
     const busy = tooManyOrders_(o.phone);
@@ -124,6 +135,7 @@ function create_(o) {
     const taken = takeStock_(lines);
     // What was taken from stock, so a cancelled order can be put back. "-" means nothing was counted.
     if (col['Lines'] !== undefined) sheet.getRange(added, col['Lines'] + 1).setValue(taken || '-');
+    if (requestKey) cache.put(requestKey, JSON.stringify({ orderNo: String(o.orderNo), total: Number(o.total) || 0 }), 21600);
   } finally {
     lock.releaseLock();
   }

@@ -8,6 +8,7 @@ import { taka } from "@/lib/format";
 import { useStore, type Details } from "../StoreProvider";
 import { Photo } from "../ui/Photo";
 import { GoogleSignIn } from "./GoogleSignIn";
+import { RobotCheck, type RobotCheckHandle } from "./RobotCheck";
 
 type Method = "cod" | "bkash" | "nagad";
 const EMPTY: Details = { customerName: "", phone: "", email: "", area: "", address: "", location: "inside" };
@@ -17,7 +18,7 @@ const card = "rounded-xl border border-ink/10 bg-white/60 p-5 sm:p-7";
 const heading = "font-serif text-xl";
 const choice = "flex min-h-14 cursor-pointer items-center gap-3 rounded-md border border-ink/20 bg-white px-4 py-3 has-[:checked]:border-ink has-[:checked]:bg-soft";
 
-export function CheckoutForm() {
+export function CheckoutForm({ robotKey = "" }: { robotKey?: string }) {
   const { data, ready, lines, subtotal, addresses, recordOrder, setQuantity, open, user } = useStore();
   const c = data.checkout;
 
@@ -37,6 +38,12 @@ export function CheckoutForm() {
   const [error, setError] = useState("");
   const [placed, setPlaced] = useState<{ orderNo: string; total: number; phone: string; method: Method } | null>(null);
   const status = useRef<HTMLDivElement>(null);
+  const [robot, setRobot] = useState("");
+  const robotCheck = useRef<RobotCheckHandle>(null);
+  // One key for this checkout. Pressing Place Order again (after a slow answer) sends the same key,
+  // so the shop returns the first order instead of saving a second one.
+  const requestId = useRef("");
+  if (!requestId.current && typeof crypto !== "undefined" && "randomUUID" in crypto) requestId.current = crypto.randomUUID();
 
   const pickAddress = (name: string) => {
     setTag(name);
@@ -105,13 +112,17 @@ export function CheckoutForm() {
     }
     const phone = `0${mobile.slice(3)}`;
     setPhoneError("");
+    if (robotKey && !robot) {
+      setError("The security check is still loading. Please wait a moment and press Place Order again. If it keeps saying this, order on WhatsApp.");
+      return;
+    }
     setError("");
     setBusy(true);
     try {
       const res = await fetch("/api/orders", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...form, phone, notes, website: trap, payment: method, trxId: wallet ? trxId : "", coupon: coupon?.code ?? "", items }),
+        body: JSON.stringify({ ...form, phone, notes, website: trap, payment: method, trxId: wallet ? trxId : "", coupon: coupon?.code ?? "", items, robot, requestId: requestId.current }),
       });
       const body = await res.json().catch(() => ({}));
       // Only an order number from the server means the order was saved.
@@ -131,6 +142,8 @@ export function CheckoutForm() {
       setError("We could not reach the shop. Check your connection and try again. Your bag is still here.");
     } finally {
       setBusy(false);
+      // Each pass works once, so get a fresh one for any next try.
+      robotCheck.current?.reset();
     }
   }
 
@@ -300,6 +313,7 @@ export function CheckoutForm() {
           {couponError && <p role="alert" className="mt-2 text-sm text-red-800">{couponError}</p>}
         </div>
 
+        <RobotCheck ref={robotCheck} siteKey={robotKey} onToken={setRobot} />
         {error && <p role="alert" className="mt-3 rounded-md border border-red-800/30 p-4 text-sm text-red-800">{error}</p>}
         <button form="checkout" type="submit" disabled={busy} className="btn-dark mt-4 w-full rounded-md">{busy ? "Placing your order…" : c.confirmButton || "Place Order"}</button>
       </aside>
