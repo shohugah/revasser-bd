@@ -7,6 +7,7 @@ import { checkCoupon } from "@/lib/coupon";
 import { currentUser } from "@/lib/session";
 import { forgetAdminSheet } from "@/lib/admin-sheet";
 import { fromOtherSite, publicTooMany, visitorId } from "@/lib/limits";
+import { robotPassed } from "@/lib/robot";
 
 export const dynamic = "force-dynamic";
 
@@ -26,6 +27,12 @@ export async function POST(req: NextRequest) {
   }
   // A hidden field people never see. Bots fill it in.
   if (clean(body.website, 200)) return fail("Please check your order and try again.");
+  // Cloudflare's check that a person's browser sent this (only when it is set up in Vercel).
+  if (!(await robotPassed(body.robot, visitorId(req), req.headers.get("host")))) {
+    return fail("Please wait for the security check above the Place Order button to finish, then press Place Order again.", 400);
+  }
+  // One key per checkout, so pressing again after a slow answer never saves a second order.
+  const requestId = typeof body.requestId === "string" && /^[A-Za-z0-9-]{16,64}$/.test(body.requestId) ? body.requestId : "";
 
   let store;
   try {
@@ -72,14 +79,16 @@ export async function POST(req: NextRequest) {
     }
   }
   const total = subtotal + delivery - discount;
-  const orderNo = newOrderNo();
+  let orderNo = newOrderNo();
+  let savedTotal = total;
   const phone = `0${mobile.slice(3)}`;
 
   try {
-    const saved = await callOrderSheet<{ ok?: boolean }>({
+    const saved = await callOrderSheet<{ ok?: boolean; repeat?: boolean; orderNo?: unknown; total?: unknown }>({
       action: "create",
       order: {
         orderNo,
+        requestId,
         name,
         phone,
         email,
@@ -87,13 +96,13 @@ export async function POST(req: NextRequest) {
         area,
         address,
         note,
-        payment: wallet ? `${wallet} · TrxID ${trxId} (check before shipping)` : "Cash on Delivery",
+        payment: wallet ? `${wallet} ¬∑ TrxID ${trxId} (check before shipping)` : "Cash on Delivery",
         discount,
         coupon,
         // The verified Google email, set by the server only.
         account: (await currentUser())?.email ?? "",
         items: lines
-          .map((l) => `${l.quantity} × ${l.product.name}${l.option ? ` (${l.option})` : ""} @ Tk ${l.product.price}`)
+          .map((l) => `${l.quantity} √ó ${l.product.name}${l.option ? ` (${l.option})` : ""} @ Tk ${l.product.price}`)
           .join("\n"),
         subtotal,
         delivery,
@@ -109,6 +118,11 @@ export async function POST(req: NextRequest) {
     }
     if (saved.error === "limit") return fail("We are receiving many orders right now. Please wait a few minutes and try again, or order on WhatsApp.", 429);
     if (!saved.ok) throw new Error(saved.error || "Order sheet refused the order");
+    // Already saved on an earlier press: show that order, not a new number.
+    if (saved.repeat && typeof saved.orderNo === "string") {
+      orderNo = saved.orderNo;
+      savedTotal = Number(saved.total) || total;
+    }
   } catch (err) {
     console.error("Order not saved:", err);
     return fail("We could not place your order just now. Nothing was charged. Please try again in a minute.", 502);
@@ -117,5 +131,5 @@ export async function POST(req: NextRequest) {
     forgetAdminSheet();
   }
 
-  return NextResponse.json({ orderNo, subtotal, delivery, discount, total });
+  return NextResponse.json({ orderNo, subtotal, delivery, discount, total: savedTotal });
 }
