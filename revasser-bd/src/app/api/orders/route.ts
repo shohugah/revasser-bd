@@ -96,13 +96,13 @@ export async function POST(req: NextRequest) {
         area,
         address,
         note,
-        payment: wallet ? `${wallet} ¬∑ TrxID ${trxId} (check before shipping)` : "Cash on Delivery",
+        payment: wallet ? `${wallet} · TrxID ${trxId} (check before shipping)` : "Cash on Delivery",
         discount,
         coupon,
         // The verified Google email, set by the server only.
         account: (await currentUser())?.email ?? "",
         items: lines
-          .map((l) => `${l.quantity} √ó ${l.product.name}${l.option ? ` (${l.option})` : ""} @ Tk ${l.product.price}`)
+          .map((l) => `${l.quantity} × ${l.product.name}${l.option ? ` (${l.option})` : ""} @ Tk ${l.product.price}`)
           .join("\n"),
         subtotal,
         delivery,
