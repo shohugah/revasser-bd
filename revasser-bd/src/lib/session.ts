@@ -14,12 +14,15 @@ const LOCAL = LOCAL_TEST_MODE;
 // Tests point this at stand-in keys on this computer. It is ignored unless ORDERS_ALLOW_LOCAL=1.
 const CERTS = (LOCAL && process.env.GOOGLE_CERTS_URL) || "https://www.googleapis.com/oauth2/v3/certs";
 
-// SESSION_SECRET (a Vercel setting) keeps shoppers' sign-in apart from the order secret. Without it
-// the order secret is used, as before.
+// SESSION_SECRET (a Vercel setting, 32+ characters) signs shoppers' sign-ins. It is kept apart from
+// ORDERS_SECRET, which the Google Sheet also holds. Without it, shopper sign-in stays off.
 const key = () => {
-  const own = process.env.SESSION_SECRET?.trim() ?? "";
-  const secret = own.length >= 32 ? own : process.env.ORDERS_SECRET?.trim() ?? "";
-  return secret.length >= 32 ? crypto.createHmac("sha256", secret).update("revasser-session-v1").digest() : null;
+  const secret = process.env.SESSION_SECRET?.trim() ?? "";
+  if (secret.length < 32) {
+    console.error("SESSION_SECRET is missing or shorter than 32 characters; shopper sign-in is off.");
+    return null;
+  }
+  return crypto.createHmac("sha256", secret).update("revasser-session-v1").digest();
 };
 const sign = (data: string, k: Buffer) => crypto.createHmac("sha256", k).update(data).digest("base64url");
 const json = (part: string) => JSON.parse(Buffer.from(part, "base64url").toString("utf8"));
