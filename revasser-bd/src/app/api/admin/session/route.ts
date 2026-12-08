@@ -18,7 +18,7 @@ export async function POST(req: NextRequest) {
   if (!sameSite(req)) return fail("Not allowed.", 403);
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0].trim() || "unknown";
   if (tooMany(`admin-login:${ip}`)) return fail("Too many attempts. Please wait ten minutes.", 429);
-  if (!adminReady()) return fail("Admin access is not set up yet. Add ADMIN_EMAILS in Vercel.", 503);
+  if (!adminReady()) return fail("Admin access is not set up yet. Add ADMIN_EMAILS and ADMIN_SESSION_SECRET in Vercel.", 503);
   try {
     const { credential } = await req.json();
     const token = String(credential ?? "");
