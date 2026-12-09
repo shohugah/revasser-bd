@@ -2,10 +2,11 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getContent, getListing } from "@/lib/content";
+import { getContent, getListing, getLiveContent } from "@/lib/content";
 import { pageMeta } from "@/lib/seo";
 import { Photo } from "@/components/ui/Photo";
 import { Empty, Listing, ListingFallback } from "@/components/shop/Listing";
+import { Departments } from "@/components/shop/Departments";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -29,6 +30,8 @@ export default async function ListingPage({ params }: Props) {
   const listing = await getListing(slug);
   if (!listing) notFound();
   const { headings: h } = getContent();
+  const live = await getLiveContent();
+  const tabs = <Departments categories={live.categories} products={live.products} current={slug} />;
   const isFashion = listing.categories.includes("fashion-clothing");
   const action = isFashion
     ? { label: "How pre-order works", href: "/pre-order" }
@@ -56,15 +59,19 @@ export default async function ListingPage({ params }: Props) {
       </header>
       <div className="shell pb-24 pt-6">
         {listing.products.length ? (
-          <Suspense fallback={<ListingFallback products={listing.products} />}>
+          <Suspense fallback={<ListingFallback products={listing.products} tabs={tabs} />}>
             <Listing
+              tabs={tabs}
               products={listing.products}
               emptyAction={action}
               labels={{ featured: h.sortFeatured, newest: h.sortNew, low: h.sortLow, high: h.sortHigh, emptyTitle, emptyText }}
             />
           </Suspense>
         ) : (
-          <Empty title={emptyTitle} text={emptyText} action={action} />
+          <>
+            <div className="mb-2">{tabs}</div>
+            <Empty title={emptyTitle} text={emptyText} action={action} />
+          </>
         )}
       </div>
     </>
