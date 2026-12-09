@@ -920,3 +920,95 @@ function mobile_(value) {
 function reply_(data) {
   return ContentService.createTextOutput(JSON.stringify(data)).setMimeType(ContentService.MimeType.JSON);
 }
+
+// ---------- Weekly backup ----------
+
+const BACKUP_NAME = 'Revasser order sheet backups';
+const BACKUP_WEEKS = 8;
+
+/**
+ * Run once from the editor: choose installWeeklyBackup, press Run and allow the permission.
+ * It sets the weekly copy for Sunday about 3 AM (Dhaka time) and makes the first copy now.
+ * Running it again is safe: it keeps a single weekly timer.
+ */
+function installWeeklyBackup() {
+  ScriptApp.getProjectTriggers()
+    .filter((t) => t.getHandlerFunction() === 'weeklyBackup')
+    .forEach((t) => ScriptApp.deleteTrigger(t));
+  ScriptApp.newTrigger('weeklyBackup').timeBased().onWeekDay(ScriptApp.WeekDay.SUNDAY).atHour(3).inTimezone('Asia/Dhaka').create();
+  return weeklyBackup();
+}
+
+/**
+ * Copies every tab of this sheet into one private file in your Google Drive
+ * ("Revasser order sheet backups"), as tabs named with today's date.
+ * The last 8 copies are kept; older ones are removed from the backup file only.
+ * This sheet is not changed, apart from one line in Activity.
+ */
+function weeklyBackup() {
+  const source = SpreadsheetApp.getActive();
+  const backup = backupBook_(source);
+  const day = Utilities.formatDate(new Date(), source.getSpreadsheetTimeZone() || 'Asia/Dhaka', 'yyyy-MM-dd');
+  const dayOf = (sheet) => (String(sheet.getName()).match(/^(\d{4}-\d{2}-\d{2}) /) || [])[1] || '';
+
+  // A second run on the same day replaces that day's copy.
+  backup.getSheets().filter((s) => dayOf(s) === day).forEach((s) => backup.deleteSheet(s));
+
+  let tabs = 0;
+  source.getSheets().forEach((sheet) => {
+    const lock = LockService.getScriptLock();
+    lock.waitLock(60000);
+    let copy;
+    const results = [];
+    try {
+      copy = sheet.copyTo(backup);
+      const range = sheet.getDataRange();
+      // Formulas that point at another tab or file would break in the backup, so keep their results.
+      const breaks = (f) => f.indexOf('!') >= 0 || /IMPORTRANGE|IMPORTDATA|IMPORTXML|IMPORTHTML|IMPORTFEED/i.test(f);
+      const formulas = range.getFormulas();
+      if (formulas.some((row) => row.some(breaks))) {
+        const values = range.getValues();
+        formulas.forEach((row, r) => row.forEach((f, c) => { if (breaks(f)) results.push([r + 1, c + 1, values[r][c]]); }));
+      }
+    } finally {
+      lock.releaseLock();
+    }
+    results.forEach(([row, col, value]) => copy.getRange(row, col).setValue(value));
+    copy.setName((day + ' ' + sheet.getName()).slice(0, 100));
+    copy.protect().setDescription('Backup copy: do not edit').setWarningOnly(true);
+    tabs++;
+  });
+
+  const days = backup.getSheets().map(dayOf).filter(Boolean)
+    .filter((d, i, all) => all.indexOf(d) === i).sort().reverse();
+  const keep = days.slice(0, BACKUP_WEEKS);
+  backup.getSheets().filter((s) => dayOf(s) && keep.indexOf(dayOf(s)) < 0).forEach((s) => backup.deleteSheet(s));
+
+  backup.getSheetByName('About').getRange(1, 1, 4, 1).setValues([
+    ['Weekly copies of the Revasser order sheet, made by its script every Sunday about 3 AM (Dhaka time).'],
+    ['Each copy is a set of tabs named with its date. The last ' + BACKUP_WEEKS + ' copies are kept; older ones are removed from this file only.'],
+    ['To bring something back, copy the cells you need into the order sheet. Please do not edit or delete this file.'],
+    ['Last copy: ' + day + ' (' + tabs + ' tabs). Copies kept: ' + keep.join(', ')],
+  ]);
+  log_('Weekly backup', BACKUP_NAME, 'Copy saved', '', day + ' · ' + tabs + ' tabs · ' + keep.length + ' copies kept');
+  return { ok: true, day: day, tabs: tabs, kept: keep };
+}
+
+/** The backup file: made the first time, then found again by its id. Never this sheet itself. */
+function backupBook_(source) {
+  const props = PropertiesService.getScriptProperties();
+  const id = props.getProperty('BACKUP_BOOK_ID');
+  if (id && id !== source.getId()) {
+    try {
+      const book = SpreadsheetApp.openById(id);
+      if (book.getId() !== source.getId() && book.getSheetByName('About')) return book;
+    } catch (e) {
+      // Not reachable any more: a new backup file is made below.
+    }
+  }
+  const book = SpreadsheetApp.create(BACKUP_NAME);
+  book.setSpreadsheetTimeZone(source.getSpreadsheetTimeZone() || 'Asia/Dhaka');
+  book.getSheets()[0].setName('About');
+  props.setProperty('BACKUP_BOOK_ID', book.getId());
+  return book;
+}
