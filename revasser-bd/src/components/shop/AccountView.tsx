@@ -16,7 +16,7 @@ export function AccountView() {
         <h2 className="display-md">Order history</h2>
         {data.checkout.googleClientId && (
           <div className="mt-5">
-            <GoogleSignIn hint="Sign in with the Gmail you order with to see your past purchases on any device." />
+            <GoogleSignIn hint="Sign in with Google before you order, and your purchases show here on any device." />
           </div>
         )}
         <OrderHistory />
