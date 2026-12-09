@@ -5,6 +5,7 @@ import { can } from "@/lib/roles";
 import { saveOrder } from "@/lib/admin-orders";
 import { forgetAdminSheet } from "@/lib/admin-sheet";
 import { MAX_MESSAGE, validStatus, type StockAction } from "@/lib/order-edit";
+import { originHost } from "@/lib/limits";
 
 export const dynamic = "force-dynamic";
 
@@ -12,7 +13,7 @@ const fail = (error: string, status: number, extra: object = {}) => NextResponse
 
 export async function POST(req: NextRequest) {
   const origin = req.headers.get("origin");
-  if (!origin || new URL(origin).host !== req.headers.get("host")) return fail("Not allowed.", 403);
+  if (!origin || originHost(origin) !== req.headers.get("host")) return fail("Not allowed.", 403);
   const admin = await currentAdmin();
   if (!admin) return fail("Please sign in again.", 401);
   if (!can(admin.roles, "orders")) return fail("Your account is not allowed to do this.", 403);
