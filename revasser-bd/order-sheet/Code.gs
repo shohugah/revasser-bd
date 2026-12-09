@@ -92,6 +92,8 @@ function create_(o) {
   // after a slow answer), the first order is returned instead of saving a second one.
   const cache = CacheService.getScriptCache();
   const requestKey = /^[A-Za-z0-9-]{16,64}$/.test(String(o.requestId || '')) ? 'order-request:' + o.requestId : '';
+  // Set when this bKash/Nagad Transaction ID is already on another order. The order is still saved.
+  let flag = '';
   try {
     if (requestKey) {
       const seen = cache.get(requestKey);
@@ -109,6 +111,7 @@ function create_(o) {
     if (short) return short;
     const sheet = ordersTab_();
     const col = columns_(sheet);
+    flag = repeatedTrxId_(sheet, col, o.trxId);
     const row = new Array(sheet.getLastColumn()).fill('');
     const put = (name, value) => { if (col[name] !== undefined) row[col[name]] = value; };
     put('Order no', text_(o.orderNo));
@@ -130,6 +133,7 @@ function create_(o) {
     put('Account', text_(o.account));
     put('Payment', text_(o.payment));
     put('Customer note', text_(o.note));
+    put('Payment flag', text_(flag));
     sheet.appendRow(row);
     const added = sheet.getLastRow();
     const taken = takeStock_(lines);
@@ -143,9 +147,10 @@ function create_(o) {
   try {
     MailApp.sendEmail({
       to: Session.getEffectiveUser().getEmail(),
-      subject: 'New order ' + o.orderNo + ' · Tk ' + o.total,
+      subject: (flag ? 'CHECK PAYMENT · ' : '') + 'New order ' + o.orderNo + ' · Tk ' + o.total,
       body: [
         'New website order ' + o.orderNo,
+        ...(flag ? ['', flag + '. Check this payment in your ' + String(o.payment).split(' · ')[0] + ' app before shipping.'] : []),
         '',
         o.items,
         '',
@@ -167,6 +172,29 @@ function create_(o) {
     console.error('Order email failed: ' + err);
   }
   return { ok: true };
+}
+
+/**
+ * The orders that already carry this bKash/Nagad Transaction ID, as a note for staff, or '' when
+ * none do. Older rows hold the ID only inside the Payment text ("bKash · TrxID ABC123 ..."), so that
+ * text is searched. Called under the order lock.
+ */
+function repeatedTrxId_(sheet, col, trxId) {
+  const wanted = String(trxId || '').trim().toUpperCase();
+  if (!/^[A-Z0-9]{6,20}$/.test(wanted) || col['Payment'] === undefined || col['Order no'] === undefined) return '';
+  const rows = sheet.getLastRow() - 1;
+  if (rows < 1) return '';
+  const values = sheet.getRange(2, 1, rows, sheet.getLastColumn()).getValues();
+  const found = values
+    .filter((r) => {
+      const m = String(r[col['Payment']]).toUpperCase().match(/TRXID\s+([A-Z0-9]+)/);
+      return m && m[1] === wanted;
+    })
+    .map((r) => String(r[col['Order no']]).trim())
+    .filter(String);
+  if (!found.length) return '';
+  const shown = found.slice(-3).join(', ') + (found.length > 3 ? ' and ' + (found.length - 3) + ' more' : '');
+  return 'Repeated TrxID: also on ' + shown;
 }
 
 /**
@@ -308,7 +336,10 @@ function catalog_(products) {
   }
 }
 
-/** Coupons tab: Code, Type (percent or taka), Value, Minimum order, Active (Yes/No). Empty tab: no codes work. */
+/**
+ * Coupons tab: Code, Type (percent or taka), Value, Minimum order, Active (Yes/No), Expires (a date,
+ * or empty for no end date). Empty tab: no codes work.
+ */
 function couponsTab_() {
   const book = SpreadsheetApp.getActive();
   let sheet = book.getSheetByName('Coupons');
@@ -319,8 +350,32 @@ function couponsTab_() {
     sheet.getRange(2, 2, sheet.getMaxRows() - 1, 1).setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(['percent', 'taka'], true).setAllowInvalid(false).build());
     sheet.getRange(2, 5, sheet.getMaxRows() - 1, 1).setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(['Yes', 'No'], true).setAllowInvalid(false).build());
   }
+  // Added on the end for sheets made before coupons could expire, so existing codes keep working.
+  if (columns_(sheet)['Expires'] === undefined) {
+    sheet.getRange(1, sheet.getLastColumn() + 1).setValue('Expires').setFontWeight('bold')
+      .setNote('Last day the code works (Dhaka time). Empty: no end date.');
+  }
   return sheet;
 }
+
+/** Today's date in Dhaka (UTC+6, no daylight saving) as YYYY-MM-DD. */
+function dhakaToday_() {
+  return new Date(Date.now() + 6 * 3600000).toISOString().slice(0, 10);
+}
+
+/**
+ * A coupon's end date as YYYY-MM-DD, '' when the cell is empty, or the cell's own text when it is not
+ * a date (such a code is refused until the date is fixed).
+ */
+function expiryText_(v) {
+  if (Object.prototype.toString.call(v) === '[object Date]') {
+    // Sheets keeps a date as midnight in the sheet's time zone (Dhaka).
+    return isNaN(v.getTime()) ? 'not a date' : new Date(v.getTime() + 6 * 3600000).toISOString().slice(0, 10);
+  }
+  return String(v === undefined || v === null ? '' : v).trim();
+}
+
+const DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/;
 
 function coupon_(code, subtotal) {
   const wanted = code.trim().toUpperCase();
@@ -331,6 +386,10 @@ function coupon_(code, subtotal) {
   const row = sheet.getRange(2, 1, rows, sheet.getLastColumn()).getValues()
     .find((r) => String(r[col['Code']]).trim().toUpperCase() === wanted);
   if (!row || String(row[col['Active']]).trim().toLowerCase() !== 'yes') return { error: 'invalid' };
+  const expires = col['Expires'] === undefined ? '' : expiryText_(row[col['Expires']]);
+  if (expires && !DATE_ONLY.test(expires)) return { error: 'invalid' };
+  // The code works until the end of its last day.
+  if (expires && dhakaToday_() > expires) return { error: 'expired' };
   const value = Number(row[col['Value']]) || 0;
   const minimum = Number(row[col['Minimum order']]) || 0;
   if (value <= 0) return { error: 'invalid' };
@@ -536,7 +595,15 @@ function couponValues_(cell) {
     value: Number(cell('Value')) || 0,
     minimum: Number(cell('Minimum order')) || 0,
     active: String(cell('Active')).trim().toLowerCase() === 'yes',
+    expires: expiryText_(cell('Expires')),
   };
+}
+
+/** True for a real calendar date written as YYYY-MM-DD (so 2026-02-30 is refused). */
+function realDate_(v) {
+  if (typeof v !== 'string' || !DATE_ONLY.test(v)) return false;
+  const d = new Date(v + 'T00:00:00Z');
+  return !isNaN(d.getTime()) && d.toISOString().slice(0, 10) === v;
 }
 
 /**
@@ -544,13 +611,15 @@ function couponValues_(cell) {
  * `expected` holds what the admin saw: if the row differs now, nothing is written.
  */
 function saveCoupon_(code, expected, next, by) {
-  const names = { type: 'Type', value: 'Value', minimum: 'Minimum order', active: 'Active' };
-  const fields = Object.keys(names);
+  const names = { type: 'Type', value: 'Value', minimum: 'Minimum order', active: 'Active', expires: 'Expires' };
   const whole = (v, min, max) => typeof v === 'number' && Math.floor(v) === v && v >= min && v <= max;
   if (typeof next !== 'object' || Object.keys(next).some((f) => !names.hasOwnProperty(f))) return { error: 'bad request' };
+  // An older admin page sends no end date: that field is then left as it is.
+  const fields = Object.keys(names).filter((f) => f !== 'expires' || next.expires !== undefined);
   if (typeof next.active !== 'boolean') return { error: 'invalid', field: 'active' };
+  if (next.expires !== undefined && !(next.expires === '' || realDate_(next.expires))) return { error: 'invalid', field: 'expires' };
   // Switching a code off is always allowed, even if its other cells were typed wrongly by hand.
-  const offOnly = !!expected && !next.active && ['type', 'value', 'minimum'].every((f) => next[f] === expected[f]);
+  const offOnly = !!expected && !next.active && fields.filter((f) => f !== 'active').every((f) => next[f] === expected[f]);
   if (!offOnly) {
     if (next.type !== 'percent' && next.type !== 'taka') return { error: 'invalid', field: 'type' };
     if (!whole(next.value, 1, next.type === 'percent' ? 100 : 1000000)) return { error: 'invalid', field: 'value' };
@@ -580,7 +649,7 @@ function saveCoupon_(code, expected, next, by) {
       // Plain text, so a code such as DEC25 is not turned into a date.
       sheet.getRange(row, col['Code'] + 1).setNumberFormat('@').setValue(code);
       fields.forEach((f) => sheet.getRange(row, col[names[f]] + 1).setValue(cellFor(f, next[f])));
-      record('Coupon created', '', next.type + ' ' + next.value + ', minimum ' + next.minimum + ', ' + (next.active ? 'on' : 'off'));
+      record('Coupon created', '', next.type + ' ' + next.value + ', minimum ' + next.minimum + ', ' + (next.active ? 'on' : 'off') + (next.expires ? ', until ' + next.expires : ''));
     } else {
       if (!current) return { error: 'not found' };
       if (fields.some((f) => expected[f] !== current[f])) return { error: 'conflict', coupon: current };
@@ -673,6 +742,8 @@ function orderValues_(cell) {
     message: text('Message for customer'),
     lines: text('Lines'),
     stockReturned: /^yes$/i.test(text('Stock returned')),
+    paymentFlag: text('Payment flag'),
+    paymentChecked: /^yes$/i.test(text('Payment checked')),
   };
 }
 
@@ -681,11 +752,12 @@ function orderValues_(cell) {
  * `expected` holds what the admin saw: if the sheet differs now, nothing is written.
  */
 function updateOrder_(orderNo, expected, changes, stock, by) {
-  const names = { status: 'Status', message: 'Message for customer' };
+  const names = { status: 'Status', message: 'Message for customer', paymentChecked: 'Payment checked' };
   const fields = Object.keys(changes);
   if (!orderNo || ['', 'return', 'take'].indexOf(stock) < 0 || (!fields.length && !stock) || fields.some((f) => !names.hasOwnProperty(f))) return { error: 'bad request' };
   if (fields.indexOf('status') >= 0 && STATUSES.indexOf(changes.status) < 0) return { error: 'invalid', field: 'status' };
   if (fields.indexOf('message') >= 0 && (typeof changes.message !== 'string' || changes.message.length > 300)) return { error: 'invalid', field: 'message' };
+  if (fields.indexOf('paymentChecked') >= 0 && typeof changes.paymentChecked !== 'boolean') return { error: 'invalid', field: 'paymentChecked' };
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
@@ -718,6 +790,13 @@ function updateOrder_(orderNo, expected, changes, stock, by) {
       values[at][col[name]] = value;
     };
     fields.forEach((f) => {
+      if (f === 'paymentChecked') {
+        // Staff tick this after seeing the bKash/Nagad money arrive. The Activity tab keeps who and when.
+        if (changes.paymentChecked === current.paymentChecked) return;
+        write(names[f], changes.paymentChecked ? 'Yes' : '');
+        record(orderNo, 'Payment checked', current.paymentChecked ? 'Yes' : 'No', changes.paymentChecked ? 'Yes' : 'No');
+        return;
+      }
       const next = String(changes[f]).trim();
       if (next === current[f]) return;
       write(names[f], text_(next));
@@ -766,7 +845,7 @@ function ordersTab_() {
   }
   // Columns added by later versions go on the end, so your own layout is untouched.
   const have = columns_(sheet);
-  ['Discount', 'Coupon', 'Account', 'Lines', 'Stock returned'].forEach((name) => {
+  ['Discount', 'Coupon', 'Account', 'Lines', 'Stock returned', 'Payment flag', 'Payment checked'].forEach((name) => {
     if (have[name] === undefined) sheet.getRange(1, sheet.getLastColumn() + 1).setValue(name).setFontWeight('bold');
   });
   return sheet;

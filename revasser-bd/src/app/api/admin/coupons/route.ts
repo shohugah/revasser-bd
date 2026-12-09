@@ -9,7 +9,7 @@ import { originHost } from "@/lib/limits";
 export const dynamic = "force-dynamic";
 
 const fail = (error: string, status: number, extra: object = {}) => NextResponse.json({ error, ...extra }, { status });
-const pick = (v: CouponValues): CouponValues => ({ type: v.type, value: v.value, minimum: v.minimum, active: v.active });
+const pick = (v: CouponValues): CouponValues => ({ type: v.type, value: v.value, minimum: v.minimum, active: v.active, expires: typeof v.expires === "string" ? v.expires.trim() : "" });
 
 export async function POST(req: NextRequest) {
   const origin = req.headers.get("origin");

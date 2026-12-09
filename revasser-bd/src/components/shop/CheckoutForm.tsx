@@ -11,7 +11,7 @@ import { GoogleSignIn } from "./GoogleSignIn";
 import { RobotCheck, type RobotCheckHandle } from "./RobotCheck";
 
 type Method = "cod" | "bkash" | "nagad";
-const EMPTY: Details = { customerName: "", phone: "", email: "", area: "", address: "", location: "inside" };
+const EMPTY: Details = { customerName: "", phone: "", email: "", area: "", address: "", district: "" };
 const PHONE_ERROR = "Enter a Bangladeshi mobile number, like 01712345678.";
 const box = "mt-1.5 block w-full rounded-md border border-ink/20 bg-white px-4 py-3 text-base outline-none transition-colors placeholder:text-muted/70 focus:border-ink aria-[invalid=true]:border-red-800";
 const card = "rounded-xl border border-ink/10 bg-white/60 p-5 sm:p-7";
@@ -48,7 +48,8 @@ export function CheckoutForm({ robotKey = "" }: { robotKey?: string }) {
   const pickAddress = (name: string) => {
     setTag(name);
     const found = addresses.find((a) => a.tag === name);
-    setForm(found ? { ...EMPTY, ...found.details } : (f) => ({ ...f, area: "", address: "" }));
+    // Only a district from today's list is kept (older saved addresses have none).
+    setForm(found ? { ...EMPTY, ...found.details, district: c.districts.includes(found.details.district) ? found.details.district : "" } : (f) => ({ ...f, area: "", address: "", district: "" }));
     setRemember(true);
   };
 
@@ -94,7 +95,9 @@ export function CheckoutForm({ robotKey = "" }: { robotKey?: string }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [bagKey]);
 
-  const fee = form.location === "inside" ? c.insideFee : c.outsideFee;
+  // Shown as a guide only: the server works out the fee from the district again.
+  const inside = form.district === c.insideDistrict;
+  const fee = form.district ? (inside ? c.insideFee : c.outsideFee) : 0;
   const discount = coupon ? Math.min(coupon.discount, subtotal) : 0;
   const total = subtotal + fee - discount;
   const wallets = c.payNumber ? ([c.bkash && ["bkash", "bKash"], c.nagad && ["nagad", "Nagad"]].filter(Boolean) as [Method, string][]) : [];
@@ -217,6 +220,12 @@ export function CheckoutForm({ robotKey = "" }: { robotKey?: string }) {
             {phoneError && <p role="alert" className="mt-1 text-sm text-red-800">{phoneError}</p>}
           </div>
           <label className={label}>Email (optional)<input {...bind("email")} type="email" autoComplete="email" maxLength={120} className={box} /></label>
+          <label className={label}>District
+            <select id="district" name="district" required value={form.district} onChange={(e) => setForm((f) => ({ ...f, district: e.target.value }))} className={box}>
+              <option value="" disabled>Choose your district</option>
+              {c.districts.map((d) => <option key={d} value={d}>{d}</option>)}
+            </select>
+          </label>
           <label className={label}>City / Area<input {...bind("area")} required autoComplete="address-level2" maxLength={80} className={box} /></label>
           <label className={`${label} sm:col-span-2`}>Full address<input {...bind("address")} required autoComplete="street-address" maxLength={240} placeholder="House, road, block, flat" className={box} /></label>
           <label className={`${label} sm:col-span-2`}>Delivery note (optional)<textarea rows={2} maxLength={400} value={notes} onChange={(e) => setNotes(e.target.value)} className={box} /></label>
@@ -226,19 +235,17 @@ export function CheckoutForm({ robotKey = "" }: { robotKey?: string }) {
           Save this address as “{tag}” on this device
         </label>
 
-        <fieldset className="mt-8">
-          <legend className={`${heading} mb-4`}>Delivery location</legend>
-          <div className="grid gap-3">
-            {([["inside", c.insideLabel, c.insideFee], ["outside", c.outsideLabel, c.outsideFee]] as const).map(([id, name, price]) => (
-              <label key={id} className={choice}>
-                <input type="radio" name="location" checked={form.location === id} onChange={() => setForm((f) => ({ ...f, location: id }))} className="h-[18px] w-[18px] accent-ink" />
-                <Truck className="h-5 w-5" strokeWidth={1.25} />
-                <span className="flex-1">{name} Delivery</span>
-                <span>{taka(price)}</span>
-              </label>
-            ))}
-          </div>
-        </fieldset>
+        <div className="mt-8">
+          <h3 className={`${heading} mb-4`}>Delivery</h3>
+          <p aria-live="polite" className={`${choice} cursor-default`}>
+            <Truck className="h-5 w-5" strokeWidth={1.25} />
+            {form.district ? (
+              <><span className="flex-1">{inside ? c.insideLabel : c.outsideLabel} Delivery<span className="block text-sm text-muted">{form.district}</span></span><span>{taka(fee)}</span></>
+            ) : (
+              <span className="flex-1 text-muted">Choose your district to see the delivery fee: {taka(c.insideFee)} {c.insideLabel}, {taka(c.outsideFee)} elsewhere.</span>
+            )}
+          </p>
+        </div>
 
         <fieldset className="mt-8">
           <legend className={`${heading} mb-4`}>Payment method</legend>
@@ -261,7 +268,11 @@ export function CheckoutForm({ robotKey = "" }: { robotKey?: string }) {
           </div>
           {wallet && (
             <div className="mt-4 rounded-md bg-soft p-4 text-sm">
-              <p>In your {wallet} app choose <strong>Send Money</strong>, send <strong>{taka(total)}</strong> to <strong className="select-all">{c.payNumber}</strong>, then type the Transaction ID here. We check it before shipping.</p>
+              {form.district ? (
+                <p>In your {wallet} app choose <strong>Send Money</strong>, send <strong>{taka(total)}</strong> to <strong className="select-all">{c.payNumber}</strong>, then type the Transaction ID here. We check it before shipping.</p>
+              ) : (
+                <p>Choose your district first: the amount to send includes delivery.</p>
+              )}
               <label className="mt-3 block text-muted">Transaction ID<input required value={trxId} onChange={(e) => setTrxId(e.target.value)} minLength={6} maxLength={20} autoCapitalize="characters" className={box} /></label>
             </div>
           )}
@@ -300,7 +311,7 @@ export function CheckoutForm({ robotKey = "" }: { robotKey?: string }) {
           <h2 className={`${heading} mt-4`}>Order details</h2>
           <dl className="mt-3 space-y-2 text-sm">
             <div className="flex justify-between"><dt>Bag Total</dt><dd>{taka(subtotal)}</dd></div>
-            <div className="flex justify-between"><dt>Delivery Fee</dt><dd>{taka(fee)}</dd></div>
+            <div className="flex justify-between"><dt>Delivery Fee</dt><dd>{form.district ? taka(fee) : "Choose district"}</dd></div>
             <div className="flex justify-between"><dt>Discount{coupon && ` (${coupon.code})`}</dt><dd>{discount ? `− ${taka(discount)}` : taka(0)}</dd></div>
             <div className="flex justify-between border-t border-ink/15 pt-3 text-lg"><dt>Amount Payable</dt><dd>{taka(total)}</dd></div>
           </dl>

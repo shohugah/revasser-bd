@@ -14,7 +14,8 @@ function explain(error: string) {
   return "";
 }
 
-const tidy = (o: AdminOrder): AdminOrder => ({ ...o, mobile: localMobile(o.mobile) });
+// An older Apps Script sends no payment flag or tick.
+const tidy = (o: AdminOrder): AdminOrder => ({ ...o, mobile: localMobile(o.mobile), paymentFlag: o.paymentFlag ?? "", paymentChecked: o.paymentChecked === true });
 
 /** Call only after checking the admin session: the result holds customer details. */
 export async function listOrders(): Promise<{ orders: AdminOrder[]; readAt: number } | { problem: string }> {

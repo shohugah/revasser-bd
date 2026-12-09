@@ -16,7 +16,8 @@ export interface SavedOrder {
   /** Total the server charged, delivery included. */
   total: number;
 }
-export interface Details { customerName: string; phone: string; email: string; area: string; address: string; location: "inside" | "outside" }
+// Addresses saved before districts were added carry `location` instead; they ask for the district again.
+export interface Details { customerName: string; phone: string; email: string; area: string; address: string; district: string }
 export interface SavedAddress { tag: string; details: Details }
 interface Saved { bag: BagLine[]; wishlist: string[]; recent: string[]; orders: SavedOrder[]; addresses: SavedAddress[] }
 type PanelName = "" | "menu" | "search" | "bag" | "quick" | "signin";

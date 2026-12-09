@@ -2,14 +2,15 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { couponProblem, NEW_CODE, type Coupon, type CouponValues } from "@/lib/coupon-edit";
+import { couponProblem, dhakaToday, hasExpired, NEW_CODE, type Coupon, type CouponValues } from "@/lib/coupon-edit";
 import { taka } from "@/lib/stats";
 import { input, primary, secondary, toast } from "@/components/admin/ui";
 
 
+const day = (d: string) => new Date(`${d}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 const describe = (c: Coupon) =>
-  `${c.type === "percent" ? `${c.value}% off` : c.type === "taka" ? `${taka(c.value)} off` : "Type not set"} · ${c.minimum > 0 ? `orders from ${taka(c.minimum)}` : "no minimum"}`;
-const values = ({ type, value, minimum, active }: Coupon): CouponValues => ({ type, value, minimum, active });
+  `${c.type === "percent" ? `${c.value}% off` : c.type === "taka" ? `${taka(c.value)} off` : "Type not set"} · ${c.minimum > 0 ? `orders from ${taka(c.minimum)}` : "no minimum"}${c.expires && /^\d{4}-/.test(c.expires) ? ` · ${hasExpired(c) ? "ended" : "until"} ${day(c.expires)}` : ""}`;
+const values = ({ type, value, minimum, active, expires }: Coupon): CouponValues => ({ type, value, minimum, active, expires });
 
 type Reply = { error?: string; coupon?: Coupon };
 
@@ -32,13 +33,14 @@ function CouponForm({ coupon, onSaved, onCancel }: { coupon: Coupon | null; onSa
   const [value, setValue] = useState(coupon?.value ? String(coupon.value) : "");
   const [minimum, setMinimum] = useState(coupon?.minimum ? String(coupon.minimum) : "");
   const [active, setActive] = useState(coupon?.active ?? true);
+  const [expires, setExpires] = useState(coupon?.expires ?? "");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
   async function save(e: React.FormEvent) {
     e.preventDefault();
     const wanted = code.trim().toUpperCase();
-    const next: CouponValues = { type, value: Number(value.trim() || NaN), minimum: Number(minimum.trim() || 0), active };
+    const next: CouponValues = { type, value: Number(value.trim() || NaN), minimum: Number(minimum.trim() || 0), active, expires: expires.trim() };
     if (!coupon && !NEW_CODE.test(wanted)) return setError("A code is 2 to 30 letters or numbers, starting with a letter. No spaces.");
     const problem = couponProblem(next);
     if (problem) return setError(problem);
@@ -53,6 +55,7 @@ function CouponForm({ coupon, onSaved, onCancel }: { coupon: Coupon | null; onSa
       setValue(String(reply.coupon.value));
       setMinimum(reply.coupon.minimum ? String(reply.coupon.minimum) : "");
       setActive(reply.coupon.active);
+      setExpires(reply.coupon.expires ?? "");
     }
     setError(reply.error || "The change was not saved.");
   }
@@ -77,6 +80,10 @@ function CouponForm({ coupon, onSaved, onCancel }: { coupon: Coupon | null; onSa
       </label>
       <label className="text-sm">Minimum order in taka (optional)
         <input value={minimum} onChange={(e) => change(setMinimum)(e.target.value)} inputMode="numeric" placeholder="0" className={input} />
+      </label>
+      <label className="text-sm">Last day it works (optional)
+        <input type="date" value={expires} min={coupon ? undefined : dhakaToday()} onChange={(e) => change(setExpires)(e.target.value)} className={input} />
+        <span className="mt-1 block text-xs text-adm-muted">Works until the end of this day, Dhaka time. Leave empty for no end date.{expires && <> <button type="button" onClick={() => change(setExpires)("")} className="underline">Clear date</button></>}</span>
       </label>
       <label className="flex min-h-11 items-center gap-2 self-end text-sm">
         <input type="checkbox" checked={active} onChange={(e) => change(setActive)(e.target.checked)} className="h-5 w-5" />
@@ -135,6 +142,7 @@ export function CouponList({ start, used }: { start: Coupon[]; used: Record<stri
                   <span className="flex flex-wrap items-center gap-2">
                     <span className="break-all font-semibold">{c.code}</span>
                     <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${c.active ? "bg-adm-ok-bg text-adm-ok" : "bg-adm-subtle text-adm-muted"}`}>{c.active ? "On" : "Off"}</span>
+                    {hasExpired(c) && <span className="rounded-full bg-adm-warn-bg px-2.5 py-0.5 text-xs font-medium text-adm-warn">Ended</span>}
                   </span>
                   <span className="mt-1 block text-sm text-adm-muted">
                     {describe(c)}

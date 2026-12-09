@@ -22,6 +22,10 @@ export interface AdminOrder {
   message: string;
   lines: string;
   stockReturned: boolean;
+  /** Set by the sheet when this bKash/Nagad Transaction ID is also on another order. */
+  paymentFlag: string;
+  /** Staff ticked that the bKash/Nagad money arrived. */
+  paymentChecked: boolean;
 }
 export type StockAction = "" | "return" | "take";
 
@@ -38,4 +42,9 @@ export function stockChoice(o: AdminOrder, status: string): StockAction {
 }
 
 export const MAX_MESSAGE = 300;
+
+/** Paid by bKash or Nagad (so staff check the money before shipping), not cash on delivery. */
+export const paidByWallet = (o: Pick<AdminOrder, "payment">) => /TrxID/i.test(o.payment);
+/** Statuses that mean the parcel has left. */
+export const isSent = (status: string) => ["Shipped", "Delivered"].includes(statusName(status));
 export const validStatus = (s: unknown) => typeof s === "string" && STATUSES.map(sheetStatus).includes(s);

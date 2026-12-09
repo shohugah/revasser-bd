@@ -18,7 +18,8 @@ export async function listCoupons(): Promise<{ coupons: Coupon[]; readAt: number
   if (!ready()) return { problem: NOT_SET_UP };
   try {
     const reply = await readAdminSheet<{ coupons: Coupon[] }>("admin_coupons");
-    return { coupons: reply.coupons, readAt: reply.readAt };
+    // An older Apps Script sends no end date.
+    return { coupons: reply.coupons.map((c) => ({ ...c, expires: typeof c.expires === "string" ? c.expires : "" })), readAt: reply.readAt };
   } catch (err) {
     const known = explain(err instanceof Error ? err.message : "");
     if (known) return { problem: known };
