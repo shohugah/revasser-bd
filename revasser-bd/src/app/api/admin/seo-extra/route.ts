@@ -6,6 +6,7 @@ import { saveAlt, saveBlocked, saveRedirects } from "@/lib/admin-seo-files";
 import { seoRows } from "@/lib/seo-audit";
 import { siteImages } from "@/lib/seo-images";
 import { blockedProblem, MAX_ALT, redirectProblem, type Redirect } from "@/lib/seo-rules";
+import { originHost } from "@/lib/limits";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -15,7 +16,7 @@ const text = (v: unknown): v is string => typeof v === "string";
 
 export async function POST(req: NextRequest) {
   const origin = req.headers.get("origin");
-  if (!origin || new URL(origin).host !== req.headers.get("host")) return fail("Not allowed.", 403);
+  if (!origin || originHost(origin) !== req.headers.get("host")) return fail("Not allowed.", 403);
   const admin = await currentAdmin();
   if (!admin) return fail("Please sign in again.", 401);
   if (!can(admin.roles, "website")) return fail("Your account is not allowed to do this.", 403);
