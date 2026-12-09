@@ -27,6 +27,27 @@ function stockLine(p: Product) {
   return p.availability === "In stock" ? `In stock. ${left}.` : `${left}. ${base}.`;
 }
 
+/**
+ * Long descriptions open at their first paragraph (at most about four lines), so the price and
+ * Add to bag stay near the top on phones. The rest is in the page and opens with "Read more".
+ */
+function Description({ text }: { text: string }) {
+  const [open, setOpen] = useState(false);
+  const [first, ...more] = text.trim().split(/\n\s*\n/);
+  const rest = more.join("\n\n");
+  const clamp = first.length > 280;
+  if (!rest && !clamp) return <p className="mt-6 max-w-lg whitespace-pre-line text-muted">{text}</p>;
+  return (
+    <div id="product-description" className="mt-6 max-w-lg text-muted">
+      <p className={`whitespace-pre-line ${clamp && !open ? "line-clamp-4" : ""}`}>{first}</p>
+      {rest && <p hidden={!open} className="mt-[1.6em] whitespace-pre-line">{rest}</p>}
+      <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} aria-controls="product-description" className="link-line mt-1 text-ink">
+        <span>{open ? "Show less" : "Read more"}</span>
+      </button>
+    </div>
+  );
+}
+
 export function ProductView({ product: p, children }: { product: Product; children: React.ReactNode }) {
   const { viewed, ready } = useStore();
   const [index, setIndex] = useState(0);
@@ -93,10 +114,10 @@ export function ProductView({ product: p, children }: { product: Product; childr
         <h1 className="display-md mt-4">{p.name}</h1>
         <Price product={p} className="mt-4 text-lg" />
         <p className="mt-2 flex items-center gap-2.5 text-sm">
-          <span className={`h-1.5 w-1.5 rounded-full ${p.availability === "In stock" ? "bg-green-800" : p.availability === "Sold out" ? "bg-red-800" : "bg-accent"}`} aria-hidden="true" />
+          <span className={`h-1.5 w-1.5 rounded-full ${p.availability === "In stock" ? "bg-ok" : p.availability === "Sold out" ? "bg-campaign" : "bg-accent"}`} aria-hidden="true" />
           {stockLine(p)}
         </p>
-        {p.description && <p className="mt-6 max-w-lg whitespace-pre-line text-muted">{p.description}</p>}
+        {p.description && <Description text={p.description} />}
         <Purchase product={p} onColour={(image) => go(images.indexOf(image))} />
         {children}
       </div>
