@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { ALWAYS_LISTED, cleanMeta, NO_SEO, PAGE_LIMITS, PAGE_SHOWN, pageSeoEmpty, pageSeoProblem, pageSeoSame, type PageSeo } from "@/lib/seo-pages";
 import { input, note, primary, secondary } from "@/components/admin/ui";
+import { useLeaveWarning } from "./useLeaveWarning";
 
 
 export type PageEntry = { path: string; kind: string; name: string; autoTitle: string; autoDescription: string; listed: boolean; custom: PageSeo };
@@ -17,6 +18,7 @@ function Editor({ page, siteName, images, others, onSaved, onClose }: { page: Pa
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const changed = !pageSeoSame(saved, { ...form, title: form.title.trim(), description: form.description.trim() });
+  useLeaveWarning(changed);
   const title = `${form.title.trim() || page.autoTitle} | ${siteName}`;
   const description = cleanMeta(form.description.trim() || page.autoDescription);
 
