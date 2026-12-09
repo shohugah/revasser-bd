@@ -4,12 +4,13 @@ import { getContent } from "@/lib/content";
 import { LOCAL_TEST_MODE } from "@/lib/local-test";
 import { ADMIN_COOKIE, ADMIN_MAX_AGE, adminReady, adminSessionValue, tooMany } from "@/lib/admin";
 import { verifyGoogleToken } from "@/lib/session";
+import { originHost } from "@/lib/limits";
 
 export const dynamic = "force-dynamic";
 
 const sameSite = (req: NextRequest) => {
   const origin = req.headers.get("origin");
-  return !!origin && new URL(origin).host === req.headers.get("host");
+  return !!origin && originHost(origin) === req.headers.get("host");
 };
 const fail = (error: string, status: number) => NextResponse.json({ error }, { status });
 const options = { httpOnly: true, secure: !LOCAL_TEST_MODE, sameSite: "strict" as const, path: "/" };
