@@ -9,12 +9,14 @@ import { SECTIONS } from "./sections";
 import { Pending } from "./Pending";
 import { Loading } from "./Loading";
 import { useOrderAlerts } from "./useOrderAlerts";
+import { QuickSearch } from "./QuickSearch";
 
 // The menu in three short groups. Any section not named here still shows, in the last group.
 const GROUPS = [
   { name: "Daily", slugs: ["", "orders", "products", "stock", "customers"] },
   { name: "Grow", slugs: ["coupons", "reviews", "analytics"] },
   { name: "Website", slugs: ["content", "media", "seo", "activity", "settings"] },
+  { name: "Tools", slugs: ["export", "extensions", "status"] },
 ];
 const grouped = GROUPS.map((g, i) => ({
   name: g.name,
@@ -88,6 +90,7 @@ export function AdminShell({ email, areas, children }: { email: string; areas: A
         <a href="/" target="_blank" rel="noopener noreferrer" aria-label="View shop" className="flex min-h-11 items-center gap-1.5 rounded-ctl px-2 text-adm-side-text hover:text-white">
           <ExternalLink className="h-4 w-4" /><span className="hidden sm:inline">View shop</span>
         </a>
+        <QuickSearch areas={areas} />
         <span className="ml-auto hidden min-w-0 truncate text-adm-side-text sm:inline">{email}</span>
         <button onClick={signOut} className="ml-auto flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-ctl px-2 hover:bg-white/10 sm:ml-0"><LogOut className="h-4 w-4" />Sign out</button>
       </header>
