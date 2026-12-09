@@ -2,13 +2,14 @@ import { NextRequest, NextResponse } from "next/server";
 import { getContent } from "@/lib/content";
 import { LOCAL_TEST_MODE } from "@/lib/local-test";
 import { COOKIE, MAX_AGE, currentUser, sessionValue, verifyGoogleToken } from "@/lib/session";
+import { originHost } from "@/lib/limits";
 
 export const dynamic = "force-dynamic";
 
 // Only our own pages may sign someone in or out.
 const sameSite = (req: NextRequest) => {
   const origin = req.headers.get("origin");
-  return !!origin && new URL(origin).host === req.headers.get("host");
+  return !!origin && originHost(origin) === req.headers.get("host");
 };
 
 export async function GET() {
