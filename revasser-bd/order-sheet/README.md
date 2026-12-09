@@ -64,3 +64,24 @@ The **Coupons** screen adds and changes codes in the **Coupons** tab (Code, Type
 order, Active). It never deletes or renames a code; switch it off instead.
 
 Pack and ship an order only after you have confirmed it by phone.
+
+## Weekly backup
+
+Once a week (Sunday, about 3 AM Dhaka time) the script copies every tab of this sheet into one
+private file in your Google Drive called **Revasser order sheet backups**. Each copy is a set of tabs
+named with its date (for example `2026-12-13 Orders`). The last 8 copies are kept; older copies are
+removed from the backup file only. Your order sheet is never changed, apart from one line in
+**Activity** ("Weekly backup … Copy saved"), which also shows on the admin Activity screen.
+
+Turn it on (once):
+1. Paste the new `Code.gs` and press **Save**. (No new deployment is needed: the website keeps working as it is.)
+2. Choose **installWeeklyBackup** in the function menu and press **Run**. Google asks for permission to
+   run the script when you are not there: allow it. The first copy is made straight away.
+3. Open Google Drive and check **Revasser order sheet backups** is there.
+
+The backup file holds customer names, phone numbers and addresses, like the order sheet. Keep it
+private: don't share it. Don't delete or rename its **About** tab; the script uses it to recognise the file.
+
+To bring something back, open the backup file, copy the cells you need and paste them into the order
+sheet. If a weekly copy fails, Google emails you about it. To stop the backups: Apps Script →
+**Triggers** (clock icon) → delete the `weeklyBackup` trigger.
