@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { X } from "lucide-react";
+import { menuTag } from "@/lib/menu-tags";
 import type { NavItem } from "@/lib/types";
 import { useStore } from "../StoreProvider";
 import { Logo } from "../ui/Logo";
@@ -31,7 +32,10 @@ export function MobileMenu({ nav, showTrack, trackLabel }: { nav: NavItem[]; sho
           <ul>
             {[{ label: "Shop all", href: "/shop" }, ...nav].map((n) => (
               <li key={n.href + n.label}>
-                <Link href={n.href} className="block py-2 font-serif text-[2rem] leading-tight">{n.label}</Link>
+                <Link href={n.href} className="flex items-baseline gap-3 py-2 font-serif text-[2rem] leading-tight">
+                  {n.label}
+                  {menuTag(n.href, data) && <span className="font-sans text-[10px] uppercase tracking-[0.16em] text-muted">{menuTag(n.href, data)}</span>}
+                </Link>
               </li>
             ))}
           </ul>

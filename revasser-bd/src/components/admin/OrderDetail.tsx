@@ -8,6 +8,7 @@ import { hasStockRecord, isClosed, isSent, MAX_MESSAGE, paidByWallet, sheetStatu
 import { toWhatsAppNumber } from "@/lib/whatsapp";
 import { StatusBadge } from "./OrderList";
 import { card, heading as ui_heading, primary, secondary } from "@/components/admin/ui";
+import { useLeaveWarning } from "./useLeaveWarning";
 
 const box = `p-4 sm:p-5 ${card} print:border-0 print:p-0 print:shadow-none`;
 const heading = `mb-2 ${ui_heading}`;
@@ -38,6 +39,7 @@ export function OrderDetail({ start }: { start: AdminOrder }) {
   // Sending a bKash/Nagad order before its payment is ticked as checked needs a second, deliberate tick.
   const unpaidSend = wallet && !paid && statusChanged && isSent(status);
   const dirty = statusChanged || messageChanged || paidChanged || !!stock;
+  useLeaveWarning(dirty);
   const touch = () => { setError(""); setDone(""); };
 
   async function save(e: React.FormEvent) {

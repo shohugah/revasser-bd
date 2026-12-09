@@ -256,7 +256,7 @@ function Social({ content: { social, footer } }: Props) {
         {social.items.slice(0, 8).map((item, i) => (
           <li key={i}>
             <a href={item.href || instagram} target="_blank" rel="noopener noreferrer" aria-label={`${item.alt}, opens the original post`} className="group relative block aspect-square overflow-hidden bg-soft">
-              <Photo src={item.src} alt="" sizes="(min-width:1024px) 24vw, 50vw" className="transition-transform duration-1000 ease-silk group-hover:scale-[1.03]" />
+              <Photo src={item.src} alt={item.alt} sizes="(min-width:1024px) 24vw, 50vw" className="transition-transform duration-1000 ease-silk group-hover:scale-[1.03]" />
               <ArrowUpRight className="absolute bottom-3 right-3 h-5 w-5 text-page opacity-0 transition-opacity group-hover:opacity-100" strokeWidth={1.25} />
             </a>
           </li>

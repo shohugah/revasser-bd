@@ -6,6 +6,7 @@ import { ImageOff } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { AVAILABILITY, FIELDS, problemWith, shopState, type Field, type SheetProduct } from "@/lib/product-edit";
 import { badge, chip, chips, input, primary, search as searchBox, secondary, toast, tone } from "@/components/admin/ui";
+import { useLeaveWarning } from "./useLeaveWarning";
 
 type Row = SheetProduct & { onSite: boolean };
 const FILTERS = ["All", "Stock Out", "Low Stock", "Hidden"] as const;
@@ -95,6 +96,7 @@ function EditDialog({ start, onClose, onChanged, onSaved }: { start: Row; onClos
   // Compare what was typed, so an untouched box never overwrites the sheet.
   const original = toText(base);
   const changed = FIELDS.filter((f) => form[f] !== original[f] && next[f] !== base[f]);
+  useLeaveWarning(changed.length > 0);
 
   async function save(e: React.FormEvent) {
     e.preventDefault();
