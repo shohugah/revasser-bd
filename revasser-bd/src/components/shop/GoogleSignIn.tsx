@@ -11,7 +11,7 @@ const SCRIPT = "https://accounts.google.com/gsi/client";
 
 /** "Sign in with Google" when signed out; the account line with "Sign out" when signed in. */
 export function GoogleSignIn({ hint }: { hint: string }) {
-  const { data, user, setUser } = useStore();
+  const { data, user, setUser, forgetPersonal } = useStore();
   const clientId = data.checkout.googleClientId;
   const box = useRef<HTMLDivElement>(null);
   const [error, setError] = useState("");
@@ -54,6 +54,7 @@ export function GoogleSignIn({ hint }: { hint: string }) {
             await fetch("/api/auth", { method: "DELETE" });
             window.google?.accounts.id.disableAutoSelect();
             setUser(null);
+            forgetPersonal();
           }}
         >
           Sign out
