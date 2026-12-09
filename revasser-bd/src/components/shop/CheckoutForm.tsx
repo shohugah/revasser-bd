@@ -13,10 +13,10 @@ import { RobotCheck, type RobotCheckHandle } from "./RobotCheck";
 type Method = "cod" | "bkash" | "nagad";
 const EMPTY: Details = { customerName: "", phone: "", email: "", area: "", address: "", district: "" };
 const PHONE_ERROR = "Enter a Bangladeshi mobile number, like 01712345678.";
-const box = "mt-1.5 block w-full rounded-md border border-ink/20 bg-white px-4 py-3 text-base outline-none transition-colors placeholder:text-muted/70 focus:border-ink aria-[invalid=true]:border-red-800";
-const card = "rounded-xl border border-ink/10 bg-white/60 p-5 sm:p-7";
+const box = "mt-1.5 block w-full border border-ink/20 bg-white px-4 py-3 text-base outline-none transition-colors placeholder:text-muted/70 focus:border-ink aria-[invalid=true]:border-red-800";
+const card = "border border-ink/10 p-5 sm:p-7";
 const heading = "font-serif text-xl";
-const choice = "flex min-h-14 cursor-pointer items-center gap-3 rounded-md border border-ink/20 bg-white px-4 py-3 has-[:checked]:border-ink has-[:checked]:bg-soft";
+const choice = "flex min-h-14 cursor-pointer items-center gap-3 border border-ink/20 px-4 py-3 transition-colors duration-quick ease-silk hover:border-ink/50 has-[:checked]:border-ink has-[:checked]:bg-soft";
 
 export function CheckoutForm({ robotKey = "" }: { robotKey?: string }) {
   const { data, ready, lines, subtotal, addresses, recordOrder, setQuantity, open, user } = useStore();
@@ -201,12 +201,12 @@ export function CheckoutForm({ robotKey = "" }: { robotKey?: string }) {
         <div className="flex flex-wrap items-center gap-2">
           <h2 className={`${heading} mr-3`}>Address</h2>
           {tags.map((t) => (
-            <button key={t} type="button" aria-pressed={tag === t} onClick={() => pickAddress(t)} className="min-h-10 rounded-md border border-ink/20 px-5 text-sm aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-page">{t}</button>
+            <button key={t} type="button" aria-pressed={tag === t} onClick={() => pickAddress(t)} className="min-h-10 border border-ink/20 px-5 text-sm aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-page">{t}</button>
           ))}
           {newTag === null ? (
-            <button type="button" aria-label="Add another address" onClick={() => setNewTag("")} className="flex h-10 w-10 items-center justify-center rounded-full bg-soft"><Plus className="h-4 w-4" /></button>
+            <button type="button" aria-label="Add another address" onClick={() => setNewTag("")} className="flex h-10 w-10 items-center justify-center border border-ink/20"><Plus className="h-4 w-4" /></button>
           ) : (
-            <input autoFocus aria-label="Name this address" placeholder="Name it" value={newTag} maxLength={20} onChange={(e) => setNewTag(e.target.value)} onBlur={addTag} onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addTag())} className="h-10 w-32 rounded-md border border-ink/30 bg-white px-3 text-sm" />
+            <input autoFocus aria-label="Name this address" placeholder="Name it" value={newTag} maxLength={20} onChange={(e) => setNewTag(e.target.value)} onBlur={addTag} onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addTag())} className="h-10 w-32 border border-ink/30 bg-white px-3 text-sm" />
           )}
         </div>
 
@@ -237,14 +237,21 @@ export function CheckoutForm({ robotKey = "" }: { robotKey?: string }) {
 
         <div className="mt-8">
           <h3 className={`${heading} mb-4`}>Delivery</h3>
-          <p aria-live="polite" className={`${choice} cursor-default`}>
-            <Truck className="h-5 w-5" strokeWidth={1.25} />
-            {form.district ? (
-              <><span className="flex-1">{inside ? c.insideLabel : c.outsideLabel} Delivery<span className="block text-sm text-muted">{form.district}</span></span><span>{taka(fee)}</span></>
-            ) : (
-              <span className="flex-1 text-muted">Choose your district to see the delivery fee: {taka(c.insideFee)} {c.insideLabel}, {taka(c.outsideFee)} elsewhere.</span>
-            )}
-          </p>
+          <ul aria-live="polite" className="num grid grid-cols-2 gap-3">
+            {([[true, c.insideLabel, c.insideFee], [false, c.outsideLabel, c.outsideFee]] as const).map(([isInside, name, amount]) => {
+              const on = !!form.district && inside === isInside;
+              return (
+                <li key={name} aria-current={on || undefined} className={`flex min-h-16 flex-col justify-center border px-4 py-3 transition-colors duration-quick ease-silk ${on ? "border-ink bg-soft" : "border-ink/15 text-muted"}`}>
+                  <span className="text-sm leading-snug">{name} Delivery{on && <span className="sr-only"> (your district)</span>}</span>
+                  <span className="mt-1 flex flex-wrap items-baseline justify-between gap-x-2">
+                    <span className={`text-base ${on ? "text-ink" : ""}`}>{taka(amount)}</span>
+                    {on && <span className="flex items-center gap-1.5 text-xs text-muted"><Truck className="h-3.5 w-3.5" strokeWidth={1.25} />{form.district}</span>}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+          {!form.district && <p className="mt-2 text-sm text-muted">Choose your district above: the fee is set by it.</p>}
         </div>
 
         <fieldset className="mt-8">
@@ -261,13 +268,13 @@ export function CheckoutForm({ robotKey = "" }: { robotKey?: string }) {
                 <Smartphone className="h-5 w-5" strokeWidth={1.25} />{name}
               </label>
             ))}
-            <label className="flex min-h-14 cursor-not-allowed items-center gap-3 rounded-md border border-dashed border-ink/20 px-4 py-3 text-muted">
+            <label className="flex min-h-14 cursor-not-allowed items-center gap-3 border border-dashed border-ink/20 px-4 py-3 text-muted">
               <input type="radio" disabled className="h-[18px] w-[18px]" />
               <CreditCard className="h-5 w-5" strokeWidth={1.25} /><span>Card<span className="block text-xs">Coming soon</span></span>
             </label>
           </div>
           {wallet && (
-            <div className="mt-4 rounded-md bg-soft p-4 text-sm">
+            <div className="mt-4 bg-soft p-4 text-sm">
               {form.district ? (
                 <p>In your {wallet} app choose <strong>Send Money</strong>, send <strong>{taka(total)}</strong> to <strong className="select-all">{c.payNumber}</strong>, then type the Transaction ID here. We check it before shipping.</p>
               ) : (
@@ -287,29 +294,29 @@ export function CheckoutForm({ robotKey = "" }: { robotKey?: string }) {
 
       <aside aria-label="Order summary" className="min-w-0 self-start lg:sticky lg:top-36 lg:max-h-[calc(100svh-10rem)] lg:overflow-y-auto">
         <div className={card}>
-          <p aria-live="polite"><span className="font-serif text-3xl">{taka(total)}</span> <span className="text-sm text-muted">Total</span></p>
+          <p aria-live="polite"><span className="num font-serif text-3xl">{taka(total)}</span> <span className="text-sm text-muted">Total</span></p>
           <h2 className={`${heading} mt-5`}>Items in the cart</h2>
           <ul className="mt-3 space-y-3">
             {lines.map(({ id, option, quantity, product: p }) => {
               const max = Math.min(20, p.stock ?? 20);
               return (
-                <li key={id + option} className="flex items-center gap-3 rounded-md bg-soft p-2.5">
-                  <span className="relative h-12 w-12 shrink-0 overflow-hidden rounded bg-page">
+                <li key={id + option} className="flex items-center gap-3 border-b border-ink/10 pb-3 last:border-0">
+                  <span className="relative h-14 w-14 shrink-0 overflow-hidden bg-soft">
                     <Photo src={p.colours.find((k) => option.split(" / ").includes(k.name))?.image || p.images[0]} alt="" sizes="48px" />
                   </span>
-                  <span className="min-w-0 flex-1 text-sm leading-snug">{p.name}<span className="block text-xs text-muted">{option && `${option} · `}{taka((p.price ?? 0) * quantity)}</span></span>
+                  <span className="min-w-0 flex-1 text-sm leading-snug">{p.name}<span className="num block text-xs text-muted">{option && `${option} · `}{taka((p.price ?? 0) * quantity)}</span></span>
                   <button type="button" aria-label={`One fewer ${p.name}`} disabled={quantity <= 1} onClick={() => setQuantity(id, option, quantity - 1)} className="flex h-9 w-7 items-center justify-center disabled:opacity-30"><Minus className="h-3.5 w-3.5" /></button>
                   <span className="w-5 text-center text-sm">{quantity}</span>
                   <button type="button" aria-label={`One more ${p.name}`} disabled={quantity >= max} onClick={() => setQuantity(id, option, quantity + 1)} className="flex h-9 w-7 items-center justify-center disabled:opacity-30"><Plus className="h-3.5 w-3.5" /></button>
-                  <button type="button" aria-label={`Remove ${p.name}`} onClick={() => setQuantity(id, option, 0)} className="flex h-9 w-9 items-center justify-center rounded bg-white"><Trash2 className="h-4 w-4" strokeWidth={1.25} /></button>
+                  <button type="button" aria-label={`Remove ${p.name}`} onClick={() => setQuantity(id, option, 0)} className="flex h-9 w-9 items-center justify-center hover:opacity-60"><Trash2 className="h-4 w-4" strokeWidth={1.25} /></button>
                 </li>
               );
             })}
           </ul>
-          <button type="button" onClick={() => open("search")} className="mt-3 flex min-h-11 items-center gap-2 text-sm"><span className="flex h-8 w-8 items-center justify-center rounded-full bg-soft"><Plus className="h-4 w-4" /></span>Add Item</button>
+          <button type="button" onClick={() => open("search")} className="mt-3 flex min-h-11 items-center gap-2 text-sm"><span className="flex h-8 w-8 items-center justify-center border border-ink/20"><Plus className="h-4 w-4" /></span>Add Item</button>
 
           <h2 className={`${heading} mt-4`}>Order details</h2>
-          <dl className="mt-3 space-y-2 text-sm">
+          <dl className="num mt-3 space-y-2 text-sm">
             <div className="flex justify-between"><dt>Bag Total</dt><dd>{taka(subtotal)}</dd></div>
             <div className="flex justify-between"><dt>Delivery Fee</dt><dd>{form.district ? taka(fee) : "Choose district"}</dd></div>
             <div className="flex justify-between"><dt>Discount{coupon && ` (${coupon.code})`}</dt><dd>{discount ? `− ${taka(discount)}` : taka(0)}</dd></div>
@@ -317,16 +324,20 @@ export function CheckoutForm({ robotKey = "" }: { robotKey?: string }) {
           </dl>
 
           <form className="mt-5 flex gap-2" onSubmit={(e) => { e.preventDefault(); if (code.trim()) applyCoupon(code.trim()); }}>
-            <input aria-label="Coupon code" placeholder="Coupon code" value={code} onChange={(e) => setCode(e.target.value)} maxLength={30} className="min-w-0 flex-1 rounded-md border border-ink/20 bg-white px-4 py-2.5 text-sm outline-none focus:border-ink" />
-            <button className="rounded-md border border-ink px-5 text-sm">Apply</button>
+            <input aria-label="Coupon code" placeholder="Coupon code" value={code} onChange={(e) => setCode(e.target.value)} maxLength={30} className="min-w-0 flex-1 border border-ink/20 bg-white px-4 py-2.5 text-sm outline-none focus:border-ink" />
+            <button className="border border-ink px-5 text-xs uppercase tracking-[0.16em] transition-colors duration-quick ease-silk hover:bg-ink hover:text-page">Apply</button>
           </form>
           {coupon && <p role="status" className="mt-2 text-sm text-green-800">You save {taka(discount)}. <button type="button" onClick={() => { setCoupon(null); setCode(""); }} className="underline">Remove</button></p>}
           {couponError && <p role="alert" className="mt-2 text-sm text-red-800">{couponError}</p>}
         </div>
 
         <RobotCheck ref={robotCheck} siteKey={robotKey} onToken={setRobot} />
-        {error && <p role="alert" className="mt-3 rounded-md border border-red-800/30 p-4 text-sm text-red-800">{error}</p>}
-        <button form="checkout" type="submit" disabled={busy} className="btn-dark mt-4 w-full rounded-md">{busy ? "Placing your order…" : c.confirmButton || "Place Order"}</button>
+        {error && <p role="alert" className="mt-3 border border-red-800/30 p-4 text-sm text-red-800">{error}</p>}
+        <p className="mt-4 text-center text-xs text-muted">
+          <span className="block uppercase tracking-[0.16em]">{[c.cod !== false && "Cash on Delivery", ...wallets.map(([, name]) => name)].filter(Boolean).join(" · ")}</span>
+          <span className="mt-1 block">We call to confirm every order before it ships.</span>
+        </p>
+        <button form="checkout" type="submit" disabled={busy} className="btn-dark mt-3 w-full">{busy ? "Placing your order…" : c.confirmButton || "Place Order"}</button>
       </aside>
     </div>
   );
