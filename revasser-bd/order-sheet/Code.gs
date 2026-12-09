@@ -360,7 +360,10 @@ function track_(orderNo, phone) {
   };
 }
 
-/** Orders placed while signed in with this email, or typed with it at checkout. Newest first. */
+/**
+ * Orders placed while signed in with this Google account. Newest first.
+ * The email typed at checkout is not used: anyone can type someone else's email.
+ */
 function history_(email) {
   const wanted = email.trim().toLowerCase();
   const sheet = ordersTab_();
@@ -368,7 +371,7 @@ function history_(email) {
   if (!wanted || rows < 1) return { orders: [] };
   const col = columns_(sheet);
   const cell = (r, name) => (col[name] === undefined ? '' : String(r[col[name]]));
-  const mine = (r) => [cell(r, 'Account'), cell(r, 'Email')].some((v) => v.trim().toLowerCase() === wanted);
+  const mine = (r) => cell(r, 'Account').trim().toLowerCase() === wanted;
   return {
     orders: sheet.getRange(2, 1, rows, sheet.getLastColumn()).getDisplayValues()
       .filter(mine).reverse().slice(0, 30)
