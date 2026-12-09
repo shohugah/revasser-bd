@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { CheckCircle2, CreditCard, Minus, Plus, Smartphone, Trash2, Truck } from "lucide-react";
+import { CheckCircle2, Minus, Plus, Smartphone, Trash2, Truck } from "lucide-react";
 import { toWhatsAppNumber } from "@/lib/whatsapp";
 import { taka } from "@/lib/format";
 import { useStore, type Details } from "../StoreProvider";
@@ -261,18 +261,14 @@ export function CheckoutForm({ robotKey = "" }: { robotKey?: string }) {
             <Truck className="h-5 w-5" strokeWidth={1.25} />
             <span className="flex-1"><span className="font-medium">Cash on Delivery</span><span className="block text-sm text-muted">Pay in cash when it arrives.</span></span>
           </label>
-          <div className="mt-3 grid gap-3 sm:grid-cols-3">
+          {wallets.length > 0 && <div className="mt-3 grid gap-3 sm:grid-cols-2">
             {wallets.map(([id, name]) => (
               <label key={id} className={choice}>
                 <input type="radio" name="payment" checked={method === id} onChange={() => setMethod(id)} className="h-[18px] w-[18px] accent-ink" />
                 <Smartphone className="h-5 w-5" strokeWidth={1.25} />{name}
               </label>
             ))}
-            <label className="flex min-h-14 cursor-not-allowed items-center gap-3 border border-dashed border-ink/20 px-4 py-3 text-muted">
-              <input type="radio" disabled className="h-[18px] w-[18px]" />
-              <CreditCard className="h-5 w-5" strokeWidth={1.25} /><span>Card<span className="block text-xs">Coming soon</span></span>
-            </label>
-          </div>
+          </div>}
           {wallet && (
             <div className="mt-4 bg-soft p-4 text-sm">
               {form.district ? (
