@@ -6,6 +6,7 @@ import { ArrowLeft, ArrowRight, Trash2 } from "lucide-react";
 import { draftProblem, MAX_PHOTOS, MAX_REQUEST_BYTES, type ProductDraft } from "@/lib/catalog-edit";
 import { shrink } from "./shrink";
 import { dangerSolid, input, primary, secondary } from "@/components/admin/ui";
+import { useLeaveWarning } from "./useLeaveWarning";
 
 
 type Props = { id: string | null; sha: string; start: ProductDraft; categories: { slug: string; name: string }[]; mayDelete?: boolean };
@@ -22,6 +23,8 @@ export function ProductForm({ id, sha, start, categories, mayDelete = false }: P
 
   const set = (patch: Partial<ProductDraft>) => { setError(""); setDraft((d) => ({ ...d, ...patch })); };
   const preview = (p: string) => (p.startsWith("upload:") ? uploads[p.slice(7)]?.url : p);
+  // Unsaved until the save succeeds (then the form is replaced by the "Saved" message).
+  useLeaveWarning(!done && (JSON.stringify(draft) !== JSON.stringify(start) || details !== start.details.join("\n") || sizes !== start.sizes.join(", ")));
 
   async function addPhotos(files: FileList | null) {
     setError("");
