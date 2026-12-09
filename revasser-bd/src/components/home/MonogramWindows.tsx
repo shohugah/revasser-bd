@@ -34,7 +34,7 @@ export function MonogramWindows({ title, text, doors }: { title: string; text: s
         >
           <svg viewBox={`${-EXTENT} ${-EXTENT} ${EXTENT * 2} ${EXTENT * 2}`} className="pointer-events-none absolute inset-0 h-full w-full overflow-visible">
             {WINDOWS.map((_, i) => (
-              <g key={i} transform={`rotate(${i * 90})`} className={`text-accent transition-opacity duration-500 ${active === null || active === i ? "" : "opacity-30"}`}>
+              <g key={i} transform={`rotate(${i * 90})`} className={`text-accent transition-opacity duration-panel ${active === null || active === i ? "" : "opacity-30"}`}>
                 <path d={ARM} pathLength={1} fill="none" stroke="currentColor" strokeWidth={active === i ? 2.6 : 1.5} className="arm-draw" />
                 <path d={ARM_ENDS} fill="currentColor" />
               </g>
@@ -59,7 +59,7 @@ export function MonogramWindows({ title, text, doors }: { title: string; text: s
                 src={door.image}
                 alt=""
                 sizes="(min-width:1024px) 240px, 160px"
-                className={`transition duration-1000 ease-silk ${active === i ? "scale-110" : active === null ? "" : "brightness-[.6]"}`}
+                className={`transition duration-panel ease-silk ${active === i ? "scale-110" : active === null ? "" : "brightness-[.6]"}`}
               />
             </Link>
           ))}
@@ -73,7 +73,7 @@ export function MonogramWindows({ title, text, doors }: { title: string; text: s
                 {...point(i)}
                 onFocus={() => setActive(i)}
                 onBlur={() => setActive(null)}
-                className={`flex h-full min-h-14 items-center gap-3 py-2.5 transition-colors duration-500 sm:min-h-[4.5rem] sm:gap-5 lg:[@media(max-height:800px)]:min-h-[3.75rem] lg:[@media(max-height:800px)]:py-1.5 ${active === i ? "text-accent" : ""}`}
+                className={`flex h-full min-h-14 items-center gap-3 py-2.5 transition-colors duration-panel sm:min-h-[4.5rem] sm:gap-5 lg:[@media(max-height:800px)]:min-h-[3.75rem] lg:[@media(max-height:800px)]:py-1.5 ${active === i ? "text-accent" : ""}`}
               >
                 {/* A small mark showing which window this is. */}
                 <svg viewBox="-12 -12 24 24" className="h-5 w-5 shrink-0 sm:h-6 sm:w-6" aria-hidden="true">
@@ -90,7 +90,7 @@ export function MonogramWindows({ title, text, doors }: { title: string; text: s
                   <span className="block font-serif text-[1.0625rem] leading-tight sm:text-2xl">{door.name}</span>
                   {door.text && <span className="mt-0.5 hidden text-sm leading-snug text-page/70 sm:block">{door.text}</span>}
                 </span>
-                <ArrowRight className={`hidden h-4 w-4 shrink-0 transition-transform duration-500 lg:block ${active === i ? "translate-x-1" : ""}`} strokeWidth={1} />
+                <ArrowRight className={`hidden h-4 w-4 shrink-0 transition-transform duration-panel lg:block ${active === i ? "translate-x-1" : ""}`} strokeWidth={1} />
               </Link>
             </li>
           ))}
