@@ -37,7 +37,7 @@ export function BagPanel() {
                     <div className="flex min-w-0 flex-1 flex-col">
                       <div className="flex justify-between gap-3">
                         <Link href={productHref(id)} className="text-sm leading-snug">{product.name}</Link>
-                        <p className="shrink-0 text-sm">{product.price === null ? "" : taka(product.price * quantity)}</p>
+                        <p className="num shrink-0 text-sm">{product.price === null ? "" : taka(product.price * quantity)}</p>
                       </div>
                       {option && <p className="text-xs text-muted">{option}</p>}
                       {product.price === null && <p className="text-xs text-red-800">{data.labels.priceOnRequest}. Remove to check out.</p>}
@@ -57,7 +57,7 @@ export function BagPanel() {
             <div className="shrink-0 border-t border-ink/10 px-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-5">
               <div className="flex justify-between">
                 <p>Subtotal</p>
-                <p>{hasUnpriced ? "—" : taka(subtotal)}</p>
+                <p className="num">{hasUnpriced ? "—" : taka(subtotal)}</p>
               </div>
               <p className="mt-1 text-xs text-muted">
                 Delivery {taka(c.insideFee)} {c.insideLabel}, {taka(c.outsideFee)} {c.outsideLabel}.
