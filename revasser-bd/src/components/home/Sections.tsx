@@ -174,14 +174,14 @@ function Categories({ content: { categories, headings } }: Props) {
           {shown.map((c) => (
             <li key={c.id} className="border-t border-ink/15">
               <Link href={`/shop/${c.slug}`} className="group flex items-center gap-4 py-3 sm:gap-8">
-                <span className="relative h-20 w-20 shrink-0 overflow-hidden bg-soft transition-[width] duration-700 ease-silk sm:h-28 sm:w-28 sm:group-hover:w-44">
+                <span className="relative h-20 w-20 shrink-0 overflow-hidden bg-soft transition-[width] duration-panel ease-silk sm:h-28 sm:w-28 sm:group-hover:w-44">
                   <Photo src={c.image} alt="" sizes="176px" />
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block font-serif text-2xl leading-tight sm:text-4xl">{c.name}</span>
                   {c.countLabel && <span className="text-xs text-muted">{c.countLabel}</span>}
                 </span>
-                <ArrowRight className="h-5 w-5 shrink-0 transition-transform duration-500 group-hover:translate-x-1" strokeWidth={1} />
+                <ArrowRight className="h-5 w-5 shrink-0 transition-transform duration-quick ease-silk group-hover:translate-x-1" strokeWidth={1} />
               </Link>
             </li>
           ))}
@@ -256,7 +256,7 @@ function Social({ content: { social, footer } }: Props) {
         {social.items.slice(0, 8).map((item, i) => (
           <li key={i}>
             <a href={item.href || instagram} target="_blank" rel="noopener noreferrer" aria-label={`${item.alt}, opens the original post`} className="group relative block aspect-square overflow-hidden bg-soft">
-              <Photo src={item.src} alt={item.alt} sizes="(min-width:1024px) 24vw, 50vw" className="transition-transform duration-1000 ease-silk group-hover:scale-[1.03]" />
+              <Photo src={item.src} alt={item.alt} sizes="(min-width:1024px) 24vw, 50vw" className="transition-transform duration-panel ease-silk group-hover:scale-[1.03]" />
               <ArrowUpRight className="absolute bottom-3 right-3 h-5 w-5 text-page opacity-0 transition-opacity group-hover:opacity-100" strokeWidth={1.25} />
             </a>
           </li>
