@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { couponProblem, dhakaToday, hasExpired, NEW_CODE, type Coupon, type CouponValues } from "@/lib/coupon-edit";
 import { taka } from "@/lib/stats";
 import { input, primary, secondary, toast } from "@/components/admin/ui";
+import { useLeaveWarning } from "./useLeaveWarning";
 
 
 const day = (d: string) => new Date(`${d}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
@@ -36,6 +37,8 @@ function CouponForm({ coupon, onSaved, onCancel }: { coupon: Coupon | null; onSa
   const [expires, setExpires] = useState(coupon?.expires ?? "");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  // Unsaved: anything typed that differs from the code as it was opened.
+  useLeaveWarning(code !== (coupon?.code ?? "") || type !== (coupon?.type === "taka" ? "taka" : "percent") || value !== (coupon?.value ? String(coupon.value) : "") || minimum !== (coupon?.minimum ? String(coupon.minimum) : "") || active !== (coupon?.active ?? true) || expires !== (coupon?.expires ?? ""));
 
   async function save(e: React.FormEvent) {
     e.preventDefault();
