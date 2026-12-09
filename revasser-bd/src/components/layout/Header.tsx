@@ -173,7 +173,7 @@ export function Header({ nav, announcements, logoImage, badge, searchPlaceholder
                     onFocus={() => (has ? show(item.href) : setMenu(""))}
                   >
                     {item.label}
-                    {menuTag(item.href, store.data) && <span className="ml-2 border border-ink/20 px-1.5 py-0.5 text-[9px] tracking-[0.14em] text-muted">{menuTag(item.href, store.data)}</span>}
+                    {menuTag(item.href, store.data) && <span className="ml-1.5 -translate-y-1.5 text-[9px] tracking-[0.14em] text-muted">{menuTag(item.href, store.data)}</span>}
                   </Link>
                 </li>
               );
@@ -198,7 +198,7 @@ export function Header({ nav, announcements, logoImage, badge, searchPlaceholder
                   <li key={c.id}>
                     <Link href={`/shop/${c.slug}`} className="group block">
                       <div className="relative aspect-[4/5] w-[19vw] max-w-[20rem] overflow-hidden bg-soft">
-                        {menu === "shop" && <Photo src={c.image} alt="" sizes="20vw" className="transition-transform duration-1000 ease-silk group-hover:scale-[1.03]" />}
+                        {menu === "shop" && <Photo src={c.image} alt="" sizes="20vw" className="transition-transform duration-panel ease-silk group-hover:scale-[1.03]" />}
                       </div>
                       <p className="mt-4 font-serif text-2xl">{c.name}</p>
                     </Link>

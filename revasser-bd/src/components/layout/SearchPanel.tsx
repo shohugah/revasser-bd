@@ -100,7 +100,7 @@ export function SearchPanel({ placeholder }: { placeholder: string }) {
                             <span className="relative block aspect-square overflow-hidden bg-soft"><Photo src={p.images[0]} alt="" sizes="(min-width:640px) 22vw, 45vw" /></span>
                             <span className="mt-2 block text-sm leading-snug">{p.name}</span>
                           </Link>
-                          <Price product={p} className="text-xs" />
+                          <Price product={p} compact className="text-xs" />
                         </li>
                       ))}
                     </ul>
