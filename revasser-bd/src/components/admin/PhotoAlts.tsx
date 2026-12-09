@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { MAX_ALT } from "@/lib/seo-rules";
 import { input, primary } from "@/components/admin/ui";
+import { useLeaveWarning } from "./useLeaveWarning";
 
 const button = primary;
 
@@ -13,6 +14,7 @@ function Photo({ src, name, start }: { src: string; name: string; start: string 
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const changed = text.replace(/\s+/g, " ").trim() !== saved;
+  useLeaveWarning(changed);
 
   async function save(e: React.FormEvent) {
     e.preventDefault();
