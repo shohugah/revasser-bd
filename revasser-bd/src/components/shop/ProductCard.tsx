@@ -23,7 +23,8 @@ export function ProductCard({ product: p, sizes = "(min-width:1024px) 25vw, 50vw
     <article className="group relative">
       <div className="relative overflow-hidden bg-soft">
         <Link href={productHref(p.id)} className="relative block aspect-square focus-visible:-outline-offset-4" tabIndex={-1} aria-hidden="true">
-          <Photo src={p.images[0]} alt="" sizes={sizes} priority={priority} className="transition duration-1000 ease-silk group-hover:scale-[1.035]" />
+          {/* The link is hidden from screen readers (the name link below says the same), so this text is for search engines. */}
+          <Photo src={p.images[0]} alt={p.alts?.[p.images[0]] || p.name} sizes={sizes} priority={priority} className="transition duration-1000 ease-silk group-hover:scale-[1.035]" />
         </Link>
         {flag && <span className="pointer-events-none absolute left-0 top-0 bg-page px-3 py-1.5 text-[10px] uppercase tracking-[0.18em]">{flag}</span>}
         <button
