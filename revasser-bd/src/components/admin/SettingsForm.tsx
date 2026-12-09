@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { changedKeys, localNumber, settingsProblem, tidy, type Settings } from "@/lib/settings-edit";
 import { heading, input, note, panel, primary, secondary, warnBox } from "@/components/admin/ui";
+import { useLeaveWarning } from "./useLeaveWarning";
 
 const warning = warnBox;
 
@@ -25,6 +26,7 @@ export function SettingsForm({ start, typed }: { start: Settings; typed: string[
 
   const next = tidy(saved, toSettings(form));
   const changed = changedKeys(saved, next);
+  useLeaveWarning(changed.length > 0);
   const numberChanged = changed.includes("payNumber") && !!next.payNumber;
   const pausing = changed.includes("cod") && !next.cod;
   const feeChanged = changed.includes("insideFee") || changed.includes("outsideFee");
