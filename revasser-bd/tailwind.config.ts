@@ -15,6 +15,8 @@ const config: Config = {
         campaign: colour("campaign"),
         // Secondary text: 5.9:1 on ivory, 4.9:1 on beige.
         muted: "#5F5A53",
+        // Shop status dot for "in stock": a quiet olive, not a traffic-light green.
+        ok: "#55684C",
         // Admin panel only. Every text pair here is at least 4.5:1.
         adm: {
           bg: "#F7F6F4", surface: "#FFFFFF", subtle: "#F1EFEC", line: "#E7E3DF", control: "#8A827C",
@@ -34,7 +36,9 @@ const config: Config = {
         sans: ["var(--font-body)", "Futura", "system-ui", "sans-serif"],
       },
       screens: { "3xl": "1800px" },
-      transitionTimingFunction: { silk: "cubic-bezier(.22,.8,.24,1)" },
+      // One motion curve for the whole shop: quick to start, soft to settle, never bouncy.
+      transitionTimingFunction: { silk: "cubic-bezier(0.22, 1, 0.36, 1)" },
+      transitionDuration: { quick: "180ms", panel: "320ms" },
     },
   },
   plugins: [],
