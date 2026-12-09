@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { stockRows } from "@/lib/stats";
 import { badge, chip, chips, list, primary, search as searchBox, toast, tone } from "./ui";
+import { useLeaveWarning } from "./useLeaveWarning";
 
 type Row = Omit<ReturnType<typeof stockRows>[number], "sold"> & { sold: number | null };
 const FILTERS = ["All", "Stock Out", "Low Stock", "In stock", "Hidden"] as const;
@@ -47,6 +48,7 @@ function StockRow({ row, mayEdit, onSaved }: { row: Row; mayEdit: boolean; onSav
   const [error, setError] = useState("");
   useEffect(() => { setStock(row.stock); setTyped(row.stock?.toString() ?? ""); }, [row.stock]);
   const changed = /^\d{1,6}$/.test(typed.trim()) && Number(typed) !== stock;
+  useLeaveWarning(changed);
 
   async function save(e: React.FormEvent) {
     e.preventDefault();
