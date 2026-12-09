@@ -47,10 +47,11 @@ export async function POST(req: NextRequest) {
   const area = clean(body.area, 80);
   const address = clean(body.address, 240);
   const note = clean(body.notes, 400, true);
-  const location = body.location === "inside" || body.location === "outside" ? body.location : "";
+  // The district comes from the shop's own list and decides the delivery fee here, on the server.
+  const district = checkout.districts.find((d) => d === clean(body.district, 40)) ?? "";
 
   if (!name || !mobile || !area || !address) return fail("Please complete your name, mobile number and delivery address.");
-  if (!location) return fail("Please choose Inside Dhaka or Outside Dhaka delivery.");
+  if (!district) return fail("Please choose your district. If you don't see a district list, reload the page.");
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return fail("Please check your email address.");
   if (!checkout.cod) return fail("Online ordering is paused. Please try again soon.", 503);
 
@@ -64,8 +65,7 @@ export async function POST(req: NextRequest) {
   const bag = priceBag(body.items, products);
   if ("error" in bag) return fail(bag.error);
   const { lines, wanted, subtotal } = bag;
-  const delivery = location === "inside" ? checkout.insideFee : checkout.outsideFee;
-  const district = location === "inside" ? checkout.insideLabel : checkout.outsideLabel;
+  const delivery = district === checkout.insideDistrict ? checkout.insideFee : checkout.outsideFee;
 
   let discount = 0;
   let coupon = "";
@@ -97,6 +97,8 @@ export async function POST(req: NextRequest) {
         address,
         note,
         payment: wallet ? `${wallet} · TrxID ${trxId} (check before shipping)` : "Cash on Delivery",
+        // Lets the sheet flag a Transaction ID already used on another order.
+        trxId: wallet ? trxId : "",
         discount,
         coupon,
         // The verified Google email, set by the server only.
