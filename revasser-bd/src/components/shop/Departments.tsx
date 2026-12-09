@@ -4,12 +4,11 @@ import type { Category, Product } from "@/lib/types";
 /**
  * The department row above a product grid: "All" plus every department, each with its piece count.
  * The page you are on is underlined. Empty departments stay listed (muted) so nothing seems to vanish.
- * Departments carry a small running number ("01") for the shop's grid rhythm; screen readers skip it.
  */
 export function Departments({ categories, products, current = "" }: { categories: Category[]; products: Product[]; current?: string }) {
   const tabs = [
-    { href: "/shop", name: "All", no: "", count: products.length, on: current === "" },
-    ...categories.map((c, i) => ({ href: `/shop/${c.slug}`, name: c.name, no: String(i + 1).padStart(2, "0"), count: products.filter((p) => p.category === c.slug).length, on: current === c.slug })),
+    { href: "/shop", name: "All", count: products.length, on: current === "" },
+    ...categories.map((c) => ({ href: `/shop/${c.slug}`, name: c.name, count: products.filter((p) => p.category === c.slug).length, on: current === c.slug })),
   ];
   return (
     <nav aria-label="Departments">
@@ -23,7 +22,6 @@ export function Departments({ categories, products, current = "" }: { categories
                 t.on ? "border-ink text-ink" : `border-transparent hover:border-ink/40 ${t.count ? "text-ink/80" : "text-muted"}`
               }`}
             >
-              {t.no && <span aria-hidden="true" className="num text-[10px] text-muted">{t.no}</span>}
               {t.name}
               {t.count > 0 && <sup className="num text-[10px] text-muted">{t.count}</sup>}
             </Link>
