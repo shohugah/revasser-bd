@@ -6,6 +6,7 @@ import { logActivity } from "@/lib/activity";
 import { getContent } from "@/lib/content";
 import { commit, githubReady, GitHubError, listFolder, readFile, type Change } from "@/lib/github";
 import { draftFrom, draftProblem, ID_PATTERN, MAX_PHOTO_BYTES, MAX_REQUEST_BYTES, slugFor, type ProductDraft } from "@/lib/catalog-edit";
+import { originHost } from "@/lib/limits";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -17,7 +18,7 @@ const CHANGED = "This product was changed somewhere else while you were editing,
 
 export async function POST(req: NextRequest) {
   const origin = req.headers.get("origin");
-  if (!origin || new URL(origin).host !== req.headers.get("host")) return fail("Not allowed.", 403);
+  if (!origin || originHost(origin) !== req.headers.get("host")) return fail("Not allowed.", 403);
   const admin = await currentAdmin();
   if (!admin) return fail("Please sign in again.", 401);
   if (!can(admin.roles, "products")) return fail("Your account is not allowed to do this.", 403);

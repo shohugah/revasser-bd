@@ -6,6 +6,8 @@ media:
     output: /uploads
     categories:
       - image
+    # Photos only: no SVG or other files that a browser could run as a page.
+    extensions: [jpg, jpeg, png, webp]
     rename: safe
 settings:
   content:

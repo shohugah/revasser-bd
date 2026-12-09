@@ -159,6 +159,11 @@ function useStoreValue(data: StoreData) {
       setSaved(EMPTY);
       setToast("Everything saved on this device was cleared");
     },
+    // On sign-out: names, phone numbers, addresses and past orders leave this device; the bag and wishlist stay.
+    forgetPersonal: () => {
+      setSaved((s) => ({ ...s, addresses: [], orders: [] }));
+      setToast("Signed out. Saved addresses and orders were removed from this device");
+    },
     panel,
     open: setPanel,
     close: () => setPanel(""),

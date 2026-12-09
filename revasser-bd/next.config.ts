@@ -46,6 +46,12 @@ const nextConfig: NextConfig = {
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
         ],
       },
+      {
+        // Uploaded photos. If a file here is ever opened on its own (for example an SVG added through
+        // the website editor), the browser runs no script from it.
+        source: "/uploads/:path*",
+        headers: [{ key: "Content-Security-Policy", value: "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; sandbox" }],
+      },
     ];
   },
 };

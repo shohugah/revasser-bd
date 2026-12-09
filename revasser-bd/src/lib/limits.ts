@@ -27,6 +27,16 @@ export function publicTooMany(id: string, limit: number, windowMs = 10 * 60_000)
 export const visitorId = (req: Request) => req.headers.get("x-forwarded-for")?.split(",")[0].trim() || "unknown";
 
 /** Browsers always send where a request came from. A different website is refused; a missing value is allowed. */
+/** The host named in an Origin header, or "" when the header is missing or not a valid address. */
+export function originHost(origin: string | null) {
+  if (!origin) return "";
+  try {
+    return new URL(origin).host;
+  } catch {
+    return "";
+  }
+}
+
 export function fromOtherSite(req: Request) {
   const origin = req.headers.get("origin");
   if (!origin) return false;
