@@ -9,8 +9,8 @@ export default async function Orders() {
   const result = await listOrders();
   const title = <h1 className="text-adm-title font-semibold">Orders</h1>;
   if ("problem" in result) return <>{title}<Problem text={result.problem} /></>;
-  // The list needs only these; addresses stay on the server until an order is opened.
-  const rows = result.orders.map(({ orderNo, date, status, name, mobile, total, paymentFlag }) => ({ orderNo, date, status, name, mobile, total, flagged: !!paymentFlag }));
+  // The list needs only these; street addresses and emails stay on the server until an order is opened.
+  const rows = result.orders.map(({ orderNo, date, status, name, mobile, total, paymentFlag, payment, district, items, message, lines, stockReturned, paymentChecked }) => ({ orderNo, date, status, name, mobile, total, flagged: !!paymentFlag, payment, district, items, message, lines, stockReturned, paymentChecked }));
   return (
     <>
       {title}
