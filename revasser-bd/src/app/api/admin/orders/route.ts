@@ -27,7 +27,8 @@ export async function POST(req: NextRequest) {
     return fail("Please reload the page and try again.", 400);
   }
   const keys = Object.keys(changes);
-  if (!["", "return", "take"].includes(stock) || (!keys.length && !stock) || !keys.every((k) => k === "status" || k === "message")) return fail("Nothing to save.", 400);
+  if (!["", "return", "take"].includes(stock) || (!keys.length && !stock) || !keys.every((k) => k === "status" || k === "message" || k === "paymentChecked")) return fail("Nothing to save.", 400);
+  if ("paymentChecked" in changes && typeof changes.paymentChecked !== "boolean") return fail("Please reload the page and try again.", 400);
   if ("status" in changes && !validStatus(changes.status)) return fail("Choose a status from the list.", 400);
   if ("message" in changes && (typeof changes.message !== "string" || changes.message.length > MAX_MESSAGE)) return fail(`The message can be up to ${MAX_MESSAGE} characters.`, 400);
 
