@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { CODES, LIMITS, MAX_SECTIONS, policyProblem, policyTidy, samePage, type PolicyPage } from "@/lib/policy-edit";
 import { danger, input, note, panel, primary, secondary } from "@/components/admin/ui";
+import { useLeaveWarning } from "./useLeaveWarning";
 
 
 type Props = { id: string; places: { id: string; name: string }[]; start: PolicyPage; filled: Record<string, string>; fees: string };
@@ -22,6 +23,7 @@ export function PolicyForm({ id, places, start, filled, fees }: Props) {
 
   const next = policyTidy(form);
   const changed = !samePage(saved, next);
+  useLeaveWarning(changed);
   const fill = (s: string) => s.replace(/\{(\w+)\}/g, (all, code) => (Object.hasOwn(filled, code) ? filled[code] : all));
 
   const edit = (patch: Partial<typeof form>) => { setForm((f) => ({ ...f, ...patch })); setDone(""); setError(""); };
