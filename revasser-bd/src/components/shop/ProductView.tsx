@@ -19,6 +19,14 @@ const AVAILABILITY: Record<string, string> = {
   "": "We confirm availability by phone after you order",
 };
 
+/** One line about availability; when only a few are left it says how many, in the same sentence. */
+function stockLine(p: Product) {
+  const base = AVAILABILITY[p.availability] ?? AVAILABILITY[""];
+  if (!isLowStock(p)) return base;
+  const left = `Only ${p.stock} left`;
+  return p.availability === "In stock" ? `In stock. ${left}.` : `${left}. ${base}.`;
+}
+
 export function ProductView({ product: p, children }: { product: Product; children: React.ReactNode }) {
   const { viewed, ready } = useStore();
   const [index, setIndex] = useState(0);
@@ -86,7 +94,7 @@ export function ProductView({ product: p, children }: { product: Product; childr
         <Price product={p} className="mt-4 text-lg" />
         <p className="mt-2 flex items-center gap-2.5 text-sm">
           <span className={`h-1.5 w-1.5 rounded-full ${p.availability === "In stock" ? "bg-green-800" : p.availability === "Sold out" ? "bg-red-800" : "bg-accent"}`} aria-hidden="true" />
-          {AVAILABILITY[p.availability]}{isLowStock(p) && <span className="bg-red-700 px-2 py-0.5 text-[10px] uppercase tracking-[0.14em] text-white">Low Stock</span>}
+          {stockLine(p)}
         </p>
         {p.description && <p className="mt-6 max-w-lg whitespace-pre-line text-muted">{p.description}</p>}
         <Purchase product={p} onColour={(image) => go(images.indexOf(image))} />
