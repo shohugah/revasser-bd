@@ -6,7 +6,7 @@ import { dayLabel, orderDay, statusName, STATUSES, taka } from "@/lib/stats";
 import { Pending } from "./Pending";
 import { badge, chip, chips, search as searchBox, secondary, tone } from "@/components/admin/ui";
 
-type Row = { orderNo: string; date: string; status: string; name: string; mobile: string; total: number };
+type Row = { orderNo: string; date: string; status: string; name: string; mobile: string; total: number; flagged?: boolean };
 const TONE: Record<string, string> = { Pending: tone.warn, Confirmed: tone.info, Shipped: tone.ship, Delivered: tone.ok, Cancelled: tone.bad, Returned: tone.bad };
 export const StatusBadge = ({ status }: { status: string }) => <span className={`${badge} ${TONE[statusName(status)] ?? tone.plain}`}>{statusName(status)}</span>;
 
@@ -40,6 +40,7 @@ export function OrderList({ rows }: { rows: Row[] }) {
                 <span className="w-40 break-all font-semibold text-adm-brand">{o.orderNo}<Pending /></span>
                 <span className="w-16 text-sm text-adm-muted">{day ? dayLabel(day) : "—"}</span>
                 <span className="min-w-0 flex-1 basis-32 break-words text-sm">{o.name || "—"}</span>
+                {o.flagged && <span className={`${badge} ${tone.bad}`}>Repeated TrxID</span>}
                 <StatusBadge status={o.status} />
                 <span className="ml-auto w-20 text-right sm:w-24 text-sm tabular-nums">{taka(o.total)}</span>
               </Link>
