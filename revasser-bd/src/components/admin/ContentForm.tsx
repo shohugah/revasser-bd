@@ -6,6 +6,7 @@ import { MAX_REQUEST_BYTES } from "@/lib/catalog-edit";
 import { changedIn, nameOf, tidyValues, valuesProblem, type Field, type Values } from "@/lib/home-edit";
 import { shrink } from "./shrink";
 import { input, note, primary, secondary } from "@/components/admin/ui";
+import { useLeaveWarning } from "./useLeaveWarning";
 
 
 type Props = { area: string; note?: string; places: { id: string; name: string }[]; fields: Field[]; start: Values };
@@ -23,6 +24,7 @@ export function ContentForm({ area, note: areaNote, places, fields, start }: Pro
 
   const next = tidyValues(fields, saved, form);
   const changed = changedIn(fields, saved, next);
+  useLeaveWarning(changed.length > 0);
   const picture = (v: string) => (v.startsWith("upload:") ? uploads[v.slice(7)]?.url : seen[v] ?? v);
 
   const set = (key: string, value: string | boolean) => { setForm((f) => ({ ...f, [key]: value })); setDone(""); setError(""); };
