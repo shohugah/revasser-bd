@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { SEO_LIMITS, SEO_SHOWN, seoChanged, seoProblem, seoTidy, type SeoText } from "@/lib/seo-edit";
 import { heading, input, note, panel, primary, secondary } from "@/components/admin/ui";
+import { useLeaveWarning } from "./useLeaveWarning";
 
 
 const cut = (text: string, max: number) => (text.length > max ? `${text.slice(0, max).trimEnd()}…` : text);
@@ -16,6 +17,7 @@ export function SeoForm({ start, image }: { start: SeoText; image: string }) {
 
   const next = seoTidy(saved, form);
   const changed = seoChanged(saved, next);
+  useLeaveWarning(changed.length > 0);
 
   const edit = (key: keyof SeoText) => (e: { target: { value: string } }) => {
     // Pasted line breaks become spaces: each of these is one line on Google.
