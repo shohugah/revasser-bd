@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { Heart, Menu, Search, ShoppingBag, User } from "lucide-react";
 import type { NavItem } from "@/lib/types";
 import { productHref } from "@/lib/format";
+import { menuTag } from "@/lib/menu-tags";
 import { useStore } from "../StoreProvider";
 import { Logo } from "../ui/Logo";
 import { Photo } from "../ui/Photo";
@@ -172,6 +173,7 @@ export function Header({ nav, announcements, logoImage, badge, searchPlaceholder
                     onFocus={() => (has ? show(item.href) : setMenu(""))}
                   >
                     {item.label}
+                    {menuTag(item.href, store.data) && <span className="ml-2 border border-ink/20 px-1.5 py-0.5 text-[9px] tracking-[0.14em] text-muted">{menuTag(item.href, store.data)}</span>}
                   </Link>
                 </li>
               );
