@@ -26,11 +26,17 @@ export function Grid({ products }: { products: Product[] }) {
   );
 }
 
+/** On phones and tablets the department row and Filter/Sort stay under the header while you scroll. */
+const BAR = "sticky top-[calc(4rem+1px)] z-10 -mx-5 mb-8 bg-page px-5 sm:-mx-8 sm:px-8 lg:static lg:mx-0 lg:px-0";
+
 /** Shown until the filters hydrate. It holds the toolbar's exact height so the grid never moves. */
-export function ListingFallback({ products }: { products: Product[] }) {
+export function ListingFallback({ products, tabs }: { products: Product[]; tabs?: React.ReactNode }) {
   return (
     <>
-      <div className="mb-8 box-content h-14 border-y border-ink/10" />
+      <div className={BAR}>
+        {tabs}
+        <div className="box-content h-14 border-y border-ink/10" />
+      </div>
       <Grid products={products} />
     </>
   );
@@ -47,7 +53,7 @@ export function Empty({ title, text, action }: { title: string; text: string; ac
   );
 }
 
-export function Listing({ products, labels, emptyAction }: Props) {
+export function Listing({ products, labels, emptyAction, tabs }: Props & { tabs?: React.ReactNode }) {
   const params = useSearchParams();
   const pathname = usePathname();
   const [drawer, setDrawer] = useState(false);
@@ -108,13 +114,15 @@ export function Listing({ products, labels, emptyAction }: Props) {
 
   return (
     <>
-      <div className="mb-8 flex min-h-14 flex-wrap items-center justify-between gap-x-4 border-y border-ink/10">
+      <div className={BAR}>
+      {tabs}
+      <div className="flex min-h-14 flex-wrap items-center justify-between gap-x-4 border-y border-ink/10">
         {filters.length > 0 ? (
           <button onClick={() => setDrawer(true)} className="flex min-h-14 items-center gap-3 text-xs uppercase tracking-[0.18em]" aria-haspopup="dialog">
             <SlidersHorizontal className="h-4 w-4" strokeWidth={1.25} /> Filter{active.length > 0 && ` (${active.length})`}
           </button>
         ) : <span />}
-        <p role="status" className="hidden text-sm text-muted sm:block">{shown.length} {shown.length === 1 ? "piece" : "pieces"}</p>
+        <p role="status" className="num hidden text-sm text-muted sm:block">{shown.length} {shown.length === 1 ? "piece" : "pieces"}</p>
         <label className="flex items-center gap-2 text-xs uppercase tracking-[0.18em]">
           <span className="sr-only sm:not-sr-only">Sort</span>
           <select
@@ -128,6 +136,7 @@ export function Listing({ products, labels, emptyAction }: Props) {
             {priced && <option value="high">{labels.high}</option>}
           </select>
         </label>
+      </div>
       </div>
 
       {(q || active.length > 0) && (
