@@ -185,6 +185,8 @@ const SHOP_URL = 'https://www.revasserbd.shop';
  * A copy of the order for the buyer, when they typed an email at checkout. It comes from the owner's
  * Gmail, so a reply reaches the shop. It never blocks or undoes an order, and it leaves room in the
  * daily email allowance for the owner's own new-order emails.
+ * The address is unverified, so the name, street address and other free text the buyer typed are
+ * left out: otherwise anyone could make the shop email their own words to a stranger.
  */
 function buyerEmail_(o) {
   try {
@@ -200,7 +202,7 @@ function buyerEmail_(o) {
       name: 'Revasser',
       subject: 'Your Revasser order ' + o.orderNo,
       body: [
-        'Hello ' + String(o.name || '').split(/\s+/)[0] + ',',
+        'Hello,',
         '',
         'Thank you for your order. Here is your copy.',
         '',
@@ -214,7 +216,7 @@ function buyerEmail_(o) {
         'Total: ' + money(o.total),
         '',
         'Payment: ' + (cod ? 'Cash on Delivery, paid when it arrives.' : wallet + '. We check your Transaction ID before we send your order.'),
-        'Deliver to: ' + [o.address, o.area, o.district].filter(String).join(', '),
+        'Delivery district: ' + o.district,
         '',
         'We will call you on ' + o.phone + ' to confirm before we send it.',
         'Track your order: ' + track,
