@@ -1,4 +1,4 @@
-import { BarChart3, Boxes, Download, HeartPulse, History, FileText, Images, LayoutDashboard, Package, Percent, Puzzle, Search, Settings, ShoppingCart, Star, Users } from "lucide-react";
+import { BarChart3, Boxes, Download, HeartPulse, History, FileText, Images, LayoutDashboard, Package, Percent, Puzzle, Search, Settings, ShoppingCart, Star, UserCog, Users } from "lucide-react";
 import type { Area } from "@/lib/roles";
 
 // `area` says who sees the item. The screen and its save route check it again on the server.
@@ -15,7 +15,8 @@ export const SECTIONS: { slug: string; name: string; icon: typeof Package; area:
   { slug: "media", name: "Photos", icon: Images, area: "website", stage: 8, about: "Every photo on the shop and where it is used." },
   { slug: "seo", name: "SEO", icon: Search, area: "website", stage: 6, about: "Titles and descriptions for Google and sharing." },
   { slug: "activity", name: "Activity", icon: History, area: "owner", stage: 7, about: "Who changed what, and when." },
-  { slug: "export", name: "Export", icon: Download, area: "orders", stage: 9, about: "Download orders, customers and products as a spreadsheet." },
+  { slug: "export", name: "Export", icon: Download, area: "export", stage: 9, about: "Download orders, customers and products as a spreadsheet." },
+  { slug: "team", name: "Team access", icon: UserCog, area: "owner", stage: 10, about: "Add workers and choose what each one can open." },
   { slug: "extensions", name: "Extensions", icon: Puzzle, area: "owner", stage: 9, about: "The add-ons of your shop and whether each is on." },
   { slug: "status", name: "Status", icon: HeartPulse, area: "owner", stage: 9, about: "Whether your sheet, Google and saving are connected." },
   { slug: "settings", name: "Settings", icon: Settings, area: "owner", stage: 6, about: "Delivery fees, payments and shop details." },
