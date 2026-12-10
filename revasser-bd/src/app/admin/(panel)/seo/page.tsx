@@ -38,6 +38,8 @@ export default async function SeoPage() {
       <h1 className="text-adm-title font-semibold">SEO</h1>
       <p className="mt-1 max-w-2xl text-sm text-adm-muted">How your pages appear on Google and when someone shares a link.</p>
 
+      <p className="mt-3"><Link href="/admin/seo/ai" className={secondary}>AI helper: today’s suggestions</Link></p>
+
       <h2 className={heading}>Health check</h2>
       <div className="mt-3 grid max-w-3xl grid-cols-2 gap-3 sm:grid-cols-4">
         <Stat label="Pages in Google's list" value={String(rows.filter((r) => r.listed).length)} />
