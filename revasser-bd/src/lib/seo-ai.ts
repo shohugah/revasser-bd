@@ -12,7 +12,8 @@ import { PAGE_SHOWN, type PageSeoMap } from "./seo-pages";
 // already public on the shop is sent to the AI: never orders, customers or any other private data.
 
 const KEY = process.env.GEMINI_API_KEY?.trim() ?? "";
-const MODEL = process.env.GEMINI_MODEL?.trim() || "gemini-3.8-flash";
+// The newest model is often too busy on the free level, so an earlier one stands in.
+const MODELS = [...new Set([process.env.GEMINI_MODEL?.trim() || "gemini-3.8-flash", "gemini-3.6-flash"])];
 const ENDPOINT = (LOCAL_TEST_MODE && process.env.GEMINI_API_URL) || "https://generativelanguage.googleapis.com/v1beta/interactions";
 export const PER_DAY = 6;
 export const aiReady = () => KEY.length >= 20;
@@ -75,12 +76,12 @@ export function safeDrafts(raw: unknown, asked: Facts[]): Draft[] {
   return out;
 }
 
-async function ask(pages: Facts[]): Promise<Draft[]> {
-  const res = await fetch(ENDPOINT, {
+function send(model: string, pages: Facts[], ms: number) {
+  return fetch(ENDPOINT, {
     method: "POST",
     headers: { "Content-Type": "application/json", "x-goog-api-key": KEY, "Api-Revision": "2026-05-20" },
     body: JSON.stringify({
-      model: MODEL,
+      model,
       input: `${PROMPT}\n${JSON.stringify(pages)}`,
       store: false,
       response_format: {
@@ -90,8 +91,26 @@ async function ask(pages: Facts[]): Promise<Draft[]> {
       },
     }),
     cache: "no-store",
-    signal: AbortSignal.timeout(45_000),
+    signal: AbortSignal.timeout(ms),
   });
+}
+
+async function ask(pages: Facts[]): Promise<Draft[]> {
+  // Both tries together stay inside the page's 60 seconds.
+  const end = Date.now() + 50_000;
+  let res: Response | undefined;
+  for (const [i, model] of MODELS.entries()) {
+    const last = i === MODELS.length - 1;
+    try {
+      res = await send(model, pages, last ? Math.max(1_000, end - Date.now()) : 30_000);
+    } catch (err) {
+      if (last) throw err;
+      continue;
+    }
+    // Busy, over its limit or gone: try the next one. A refused key would be refused again.
+    if (res.ok || ![404, 429, 500, 502, 503, 504].includes(res.status)) break;
+  }
+  if (!res) throw new Error("ai none");
   // Google's message may help in the logs; the key is never part of it.
   if (!res.ok) throw new Error(`ai ${res.status} ${(await res.text()).slice(0, 200)}`);
   const body = (await res.json()) as { steps?: { type?: string; content?: { type?: string; text?: string }[] }[] };
