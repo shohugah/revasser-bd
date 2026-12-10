@@ -64,7 +64,7 @@ function doPost(e) {
   const secret = PropertiesService.getScriptProperties().getProperty('SECRET');
   if (!secret || body.secret !== secret) return reply_({ error: 'forbidden' });
   // Admin dashboard actions need the second secret as well.
-  if (['report', 'admin_products', 'update_product', 'admin_orders', 'update_order', 'admin_coupons', 'save_coupon', 'log', 'admin_activity'].indexOf(body.action) >= 0) {
+  if (['report', 'admin_products', 'update_product', 'admin_orders', 'update_order', 'admin_coupons', 'save_coupon', 'log', 'admin_activity', 'admin_team', 'save_team'].indexOf(body.action) >= 0) {
     const admin = PropertiesService.getScriptProperties().getProperty('ADMIN_SECRET');
     if (!admin || body.admin !== admin) return reply_({ error: 'admin forbidden' });
     if (body.action === 'report') return reply_(report_());
@@ -72,6 +72,8 @@ function doPost(e) {
     if (body.action === 'admin_orders') return reply_(adminOrders_());
     if (body.action === 'admin_coupons') return reply_(adminCoupons_());
     if (body.action === 'admin_activity') return reply_(adminActivity_());
+    if (body.action === 'admin_team') return reply_(adminTeam_());
+    if (body.action === 'save_team') return reply_(saveTeam_(String(body.email || ''), body.next || null, String(body.by || '')));
     if (body.action === 'log') return reply_(log_(String(body.by || ''), String(body.subject || ''), String(body.field || ''), String(body.oldValue || ''), String(body.newValue || '')));
     if (body.action === 'save_coupon') return reply_(saveCoupon_(String(body.code || ''), body.expected || null, body.next || {}, String(body.by || '')));
     if (body.action === 'update_order') return reply_(updateOrder_(String(body.orderNo || ''), body.expected || {}, body.changes || {}, String(body.stock || ''), String(body.by || '')));
@@ -661,6 +663,63 @@ function saveCoupon_(code, expected, next, by) {
       });
     }
     return { ok: true, coupon: Object.assign({ code: code }, next) };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+// ---------- Team access ----------
+// Workers the owner added on the website's Team access page, and what each may open. Owners are not
+// listed here: they are named only in the website's own settings, so this tab can never make one.
+
+const TEAM_AREAS = ['orders', 'products', 'stock', 'website', 'export'];
+
+function teamRows_() {
+  const sheet = SpreadsheetApp.getActive().getSheetByName('Team');
+  if (!sheet || sheet.getLastRow() < 2) return [];
+  return sheet.getRange(2, 1, sheet.getLastRow() - 1, 3).getValues().map((r, i) => ({
+    row: i + 2,
+    email: String(r[0]).replace(/^'/, '').trim().toLowerCase(),
+    name: String(r[1]).replace(/^'/, '').trim(),
+    can: String(r[2]).split(',').map((a) => a.trim().toLowerCase()).filter((a) => TEAM_AREAS.indexOf(a) >= 0),
+  })).filter((m) => m.email);
+}
+
+function adminTeam_() {
+  return { ok: true, team: teamRows_().map((m) => ({ email: m.email, name: m.name, can: m.can })) };
+}
+
+/** `next` null removes the worker. */
+function saveTeam_(email, next, by) {
+  email = email.trim().toLowerCase();
+  if (!/^[a-z0-9][a-z0-9._%+-]{0,63}@[a-z0-9.-]+\.[a-z]{2,}$/.test(email)) return { error: 'invalid' };
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const book = SpreadsheetApp.getActive();
+    let sheet = book.getSheetByName('Team');
+    if (!sheet) {
+      sheet = book.insertSheet('Team');
+      sheet.getRange(1, 1, 1, 5).setValues([['Email', 'Name', 'Can open', 'Changed', 'Changed by']]).setFontWeight('bold');
+      sheet.setFrozenRows(1);
+    }
+    const matches = teamRows_().filter((m) => m.email === email);
+    const was = matches.length ? matches[0].can.join(', ') || 'nothing' : 'not on the team';
+    let now = 'removed';
+    if (next === null) {
+      matches.slice().reverse().forEach((m) => sheet.deleteRow(m.row));
+    } else {
+      const can = TEAM_AREAS.filter((a) => Array.isArray(next.can) && next.can.indexOf(a) >= 0);
+      const name = String(next.name || '').replace(/[\r\n\t]+/g, ' ').trim().slice(0, 60);
+      if (!matches.length && teamRows_().length >= 30) return { error: 'full' };
+      // A repeated line for the same person would be confusing, so only one is kept.
+      matches.slice(1).reverse().forEach((m) => sheet.deleteRow(m.row));
+      const row = matches.length ? matches[0].row : sheet.getLastRow() + 1;
+      sheet.getRange(row, 1, 1, 5).setValues([[text_(email), text_(name), can.join(', '), new Date(), text_(by)]]);
+      now = can.join(', ') || 'nothing';
+    }
+    activityTab_().appendRow([new Date(), text_(by), text_('Team: ' + email), 'Access', was, now]);
+    return adminTeam_();
   } finally {
     lock.releaseLock();
   }

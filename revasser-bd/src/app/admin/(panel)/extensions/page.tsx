@@ -2,6 +2,7 @@ import Link from "next/link";
 import { requireAdmin } from "@/lib/admin";
 import { readSettings } from "@/lib/admin-settings";
 import { gaId } from "@/lib/ga";
+import { aiReady } from "@/lib/seo-ai";
 import { googleSetup } from "@/lib/google";
 import { EXTENSIONS } from "@/lib/extensions";
 import { badge, card, heading, secondary, title, tone } from "@/components/admin/ui";
@@ -21,6 +22,7 @@ export default async function Extensions() {
   const state = (id: string): State => {
     if (id === "visitors") return gaId() && google.property && google.robot ? on : off;
     if (id === "search") return google.robot ? on : off;
+    if (id === "ai") return aiReady() ? on : off;
     if (id === "cod") return !settings ? unknown : settings.cod ? on : off;
     if (id === "bkash") return !settings ? unknown : settings.bkash ? on : off;
     if (id === "nagad") return !settings ? unknown : settings.nagad ? on : off;

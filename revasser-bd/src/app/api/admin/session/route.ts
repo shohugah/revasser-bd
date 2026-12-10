@@ -27,7 +27,7 @@ export async function POST(req: NextRequest) {
     // Admin sign-in must use a fresh Google token, not one saved from earlier.
     const issued = user ? Number(JSON.parse(Buffer.from(token.split(".")[1], "base64url").toString()).iat) : 0;
     if (!user || !(Date.now() / 1000 - issued < 600)) return fail("Google sign-in did not work. Please try again.", 401);
-    const value = adminSessionValue(user);
+    const value = await adminSessionValue(user);
     if (!value) {
       console.warn("Admin sign-in refused for a Google account that is not on the list.");
       return fail("This Google account is not an admin.", 403);

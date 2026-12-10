@@ -16,7 +16,7 @@ const GROUPS = [
   { name: "Daily", slugs: ["", "orders", "products", "stock", "customers"] },
   { name: "Grow", slugs: ["coupons", "reviews", "analytics"] },
   { name: "Website", slugs: ["content", "media", "seo", "activity", "settings"] },
-  { name: "Tools", slugs: ["export", "extensions", "status"] },
+  { name: "Tools", slugs: ["team", "export", "extensions", "status"] },
 ];
 const grouped = GROUPS.map((g, i) => ({
   name: g.name,

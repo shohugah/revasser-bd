@@ -3,24 +3,45 @@ import crypto from "crypto";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import type { User } from "./session";
-import { can, emailList, type Area, type Role } from "./roles";
+import { can, emailList, GRANTS, type Area, type Role } from "./roles";
+import { adminSheetReady, readAdminSheet } from "./admin-sheet";
+import type { Member } from "./team";
 
 export type Admin = User & { roles: Role[] };
 
 // The admin area has its own short session, separate from the customer sign-in.
-// Only Google emails listed in the Vercel settings may use it: ADMIN_EMAILS (owner, everything),
-// ADMIN_STAFF_EMAILS (orders and customers) and ADMIN_EDITOR_EMAILS (products and website).
+// Only named Google emails may use it: ADMIN_EMAILS in Vercel (owner, everything), the workers on
+// the Team access page, and the older ADMIN_STAFF_EMAILS / ADMIN_EDITOR_EMAILS lists.
 
 export const ADMIN_COOKIE = "rv_admin";
 export const ADMIN_MAX_AGE = 60 * 60 * 8;
 
-/** The roles of an email today, read from the settings every time. */
-export function rolesOf(email: string): Role[] {
+const listed = (value: string | undefined, email: string) => emailList(value).includes(email);
+
+/**
+ * The roles of an email today. Owners come only from the Vercel settings. Anyone else gets what the
+ * owner ticked on the Team access page; a person not on that page gets their Vercel list, if any.
+ */
+export async function rolesOf(email: string): Promise<Role[]> {
   const e = email.toLowerCase();
-  const lists: [Role, string | undefined][] = [["owner", process.env.ADMIN_EMAILS], ["staff", process.env.ADMIN_STAFF_EMAILS], ["editor", process.env.ADMIN_EDITOR_EMAILS]];
-  return lists.filter(([, value]) => emailList(value).includes(e)).map(([role]) => role);
+  if (listed(process.env.ADMIN_EMAILS, e)) return ["owner"];
+  if (adminSheetReady()) {
+    try {
+      const { team } = await readAdminSheet<{ team: Member[] }>("admin_team");
+      const member = team.find((m) => m.email === e);
+      if (member) return GRANTS.filter((g) => member.can.includes(g)).map((g): Role => `can:${g}`);
+    } catch (err) {
+      // An older sheet script has no team list. Any other failure lets no worker in, because the
+      // list that may be limiting them cannot be read.
+      if (!(err instanceof Error && err.message === "unknown action")) {
+        console.error("Team list not read:", err);
+        return [];
+      }
+    }
+  }
+  const lists: [Role, string | undefined][] = [["staff", process.env.ADMIN_STAFF_EMAILS], ["editor", process.env.ADMIN_EDITOR_EMAILS]];
+  return lists.filter(([, value]) => listed(value, e)).map(([role]) => role);
 }
-export const isAdminEmail = (email: string) => rolesOf(email).length > 0;
 // Sign-in stays closed until an owner is named.
 export const adminReady = () => emailList(process.env.ADMIN_EMAILS).length > 0 && !!key();
 
@@ -33,9 +54,9 @@ function key() {
 }
 const sign = (data: string, k: Buffer) => crypto.createHmac("sha256", k).update(data).digest("base64url");
 
-export function adminSessionValue(user: User): string | null {
+export async function adminSessionValue(user: User): Promise<string | null> {
   const k = key();
-  if (!k || !isAdminEmail(user.email)) return null;
+  if (!k || !(await rolesOf(user.email)).length) return null;
   const data = Buffer.from(JSON.stringify({ ...user, exp: Math.floor(Date.now() / 1000) + ADMIN_MAX_AGE })).toString("base64url");
   return `${data}.${sign(data, k)}`;
 }
@@ -49,7 +70,7 @@ export async function currentAdmin(): Promise<Admin | null> {
   const given = Buffer.from(mac);
   if (expected.length !== given.length || !crypto.timingSafeEqual(expected, given)) return null;
   const v = JSON.parse(Buffer.from(data, "base64url").toString("utf8"));
-  const roles = rolesOf(String(v.email));
+  const roles = await rolesOf(String(v.email));
   return v.exp > Date.now() / 1000 && roles.length ? { email: v.email, name: v.name, roles } : null;
 }
 
