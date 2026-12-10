@@ -75,13 +75,18 @@ function Edit({ title, text, href, products, viewAll }: { title: string; text: s
       <div className="shell section">
         <div className="mb-10 flex flex-wrap items-end justify-between gap-x-8 gap-y-3 lg:mb-14">
           <div>
-            <h2 className="display-lg">{title}</h2>
+            <h2 className="house-title display-lg">{title}</h2>
             {text && <p className="mt-4 max-w-md text-muted">{text}</p>}
           </div>
           <Link href={href} className="link-line"><span>{viewAll}</span></Link>
         </div>
-        <ul className="grid grid-cols-2 gap-x-3 gap-y-10 sm:gap-x-5 lg:grid-cols-4">
-          {products.slice(0, 4).map((p) => <li key={p.id}><ProductCard product={p} /></li>)}
+        {/* Phones: one sideways row that shows part of the next piece. Wider screens: the grid. */}
+        <ul className="no-bar -mx-5 flex snap-x snap-mandatory scroll-px-5 gap-x-3 overflow-x-auto px-5 sm:mx-0 sm:grid sm:snap-none sm:grid-cols-2 sm:gap-x-5 sm:gap-y-10 sm:overflow-visible sm:px-0 lg:grid-cols-4">
+          {products.slice(0, 4).map((p) => (
+            <li key={p.id} className="w-[72%] shrink-0 snap-start sm:w-auto">
+              <ProductCard product={p} sizes="(min-width:1024px) 25vw, (min-width:640px) 50vw, 72vw" />
+            </li>
+          ))}
         </ul>
       </div>
     </section>
@@ -167,7 +172,7 @@ function Categories({ content: { categories, headings } }: Props) {
     <section className="shell section">
       <div className="grid gap-9 lg:grid-cols-12 lg:gap-8">
         <div className="lg:col-span-4">
-          <h2 className="display-lg">{headings.categoriesTitle}</h2>
+          <h2 className="house-title display-lg">{headings.categoriesTitle}</h2>
           <p className="label mt-5 text-muted">{headings.categoriesText}</p>
         </div>
         <ul className="border-b border-ink/15 lg:col-span-8">
@@ -226,7 +231,7 @@ function Reviews({ content: { reviews, headings } }: Props) {
   if (!reviews.length) return null;
   return (
     <section className="shell section">
-      <h2 className="display-lg">{headings.reviewsTitle}</h2>
+      <h2 className="house-title display-lg">{headings.reviewsTitle}</h2>
       <ul className="mt-10 grid gap-x-12 gap-y-10 md:grid-cols-3">
         {reviews.slice(0, 3).map((r, i) => (
           <li key={i}>
@@ -247,7 +252,7 @@ function Social({ content: { social, footer } }: Props) {
   return (
     <section className="shell py-20 lg:py-28">
       <div className="mb-8 flex flex-wrap items-baseline justify-between gap-3">
-        <h2 className="display-md">
+        <h2 className="house-title display-md">
           {instagram ? <a href={instagram} target="_blank" rel="noopener noreferrer">{social.title}</a> : social.title}
         </h2>
         <p className="label text-muted">{social.text}</p>
