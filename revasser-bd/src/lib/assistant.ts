@@ -29,7 +29,7 @@ const SCHEMA = {
 };
 
 const PROMPT = `You are the assistant of the owner of Revasser, an online shop in Bangladesh. Money is in taka.
-Reply in the owner's language, in short plain sentences. You cannot change anything yourself: you only suggest, and the owner approves each suggestion. Never say that something is done or changed.
+Reply in short plain sentences, in the language named under REPLY LANGUAGE. You cannot change anything yourself: you only suggest, and the owner approves each suggestion. Never say that something is done or changed.
 Put questions about sales and stock in "answer", using only the numbers in SHOP DATA. If you do not know, say so.
 For a change, add one entry to "actions" per value:
 - kind "product": target = product id; field = name, regular (price), promo (sale price, lower than regular), stock, availability ("In stock", "Pre-order", "Sold out", "Confirm by phone"), or show ("true"/"false"). value is the new value as text; "" empties a price or stock.
@@ -203,7 +203,9 @@ export async function runCommand(command: string, history: Turn[]): Promise<Repl
   const start = Date.now();
   const shop = await gather();
   const earlier = history.map((t) => `Owner: ${t.command}\nYou: ${t.answer}`).join("\n");
-  const input = `${PROMPT}\n\nSHOP DATA:\n${JSON.stringify(shop.data)}\n\nEARLIER IN THIS CHAT:\n${earlier || "(nothing)"}\n\nOWNER'S COMMAND:\n${command}`;
+  // Decided here, because the lighter models sometimes pick a language of their own.
+  const language = /[\u0980-\u09ff]/.test(command) ? "Bangla" : "English";
+  const input = `${PROMPT}\n\nSHOP DATA:\n${JSON.stringify(shop.data)}\n\nEARLIER IN THIS CHAT:\n${earlier || "(nothing)"}\n\nREPLY LANGUAGE: write "answer" in ${language} only.\n\nOWNER'S COMMAND:\n${command}`;
   const raw = (await askGemini(input, SCHEMA, Math.max(5_000, 45_000 - (Date.now() - start)))) as { answer?: unknown; actions?: unknown };
   const answer = typeof raw?.answer === "string" ? raw.answer.trim().slice(0, 3000) : "";
   const actions = (Array.isArray(raw?.actions) ? raw.actions : []).slice(0, 40).filter((a): a is Action => !!a && ["kind", "target", "field", "value"].every((k) => typeof (a as Record<string, unknown>)[k] === "string") && (a as Action).value.length <= 2000);
