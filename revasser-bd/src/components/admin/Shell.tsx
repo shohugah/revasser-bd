@@ -13,7 +13,7 @@ import { QuickSearch } from "./QuickSearch";
 
 // The menu in three short groups. Any section not named here still shows, in the last group.
 const GROUPS = [
-  { name: "Daily", slugs: ["", "orders", "products", "stock", "customers"] },
+  { name: "Daily", slugs: ["", "assistant", "orders", "products", "stock", "customers"] },
   { name: "Grow", slugs: ["coupons", "reviews", "analytics"] },
   { name: "Website", slugs: ["content", "media", "seo", "activity", "settings"] },
   { name: "Tools", slugs: ["team", "export", "extensions", "status"] },
