@@ -173,7 +173,59 @@ function create_(o) {
     // The order is already saved. A failed alert email must not lose it.
     console.error('Order email failed: ' + err);
   }
+  buyerEmail_(o);
   return { ok: true };
+}
+
+// ---------- Buyer confirmation ----------
+// The website the buyer ordered on, for the tracking link in their email.
+const SHOP_URL = 'https://www.revasserbd.shop';
+
+/**
+ * A copy of the order for the buyer, when they typed an email at checkout. It comes from the owner's
+ * Gmail, so a reply reaches the shop. It never blocks or undoes an order, and it leaves room in the
+ * daily email allowance for the owner's own new-order emails.
+ */
+function buyerEmail_(o) {
+  try {
+    const to = String(o.email || '').trim();
+    if (!/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(to) || to.length > 120) return;
+    if (MailApp.getRemainingDailyQuota() < 10) return;
+    const wallet = String(o.payment || '').split(' · ')[0];
+    const cod = wallet === 'Cash on Delivery';
+    const money = (n) => 'Tk ' + Number(n || 0).toLocaleString('en-US');
+    const track = SHOP_URL + '/track-order?ref=' + encodeURIComponent(String(o.orderNo));
+    MailApp.sendEmail({
+      to: to,
+      name: 'Revasser',
+      subject: 'Your Revasser order ' + o.orderNo,
+      body: [
+        'Hello ' + String(o.name || '').split(/\s+/)[0] + ',',
+        '',
+        'Thank you for your order. Here is your copy.',
+        '',
+        'Order number: ' + o.orderNo,
+        '',
+        String(o.items || '').replace(/ @ Tk (\d+)/g, (m, p) => ', ' + money(p) + ' each'),
+        '',
+        'Subtotal: ' + money(o.subtotal),
+        'Delivery: ' + money(o.delivery),
+        Number(o.discount) > 0 ? 'Discount (' + o.coupon + '): - ' + money(o.discount) : null,
+        'Total: ' + money(o.total),
+        '',
+        'Payment: ' + (cod ? 'Cash on Delivery, paid when it arrives.' : wallet + '. We check your Transaction ID before we send your order.'),
+        'Deliver to: ' + [o.address, o.area, o.district].filter(String).join(', '),
+        '',
+        'We will call you on ' + o.phone + ' to confirm before we send it.',
+        'Track your order: ' + track,
+        '',
+        'Questions? Just reply to this email.',
+        'Revasser',
+      ].filter((line) => line !== null).join('\n'),
+    });
+  } catch (err) {
+    console.error('Buyer email failed: ' + err);
+  }
 }
 
 /**
