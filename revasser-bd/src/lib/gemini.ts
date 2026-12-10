@@ -4,8 +4,8 @@ import { LOCAL_TEST_MODE } from "./local-test";
 // One place that talks to Google's AI. It only writes text: it has no way to change the shop.
 
 const KEY = process.env.GEMINI_API_KEY?.trim() ?? "";
-// The newest model is often too busy on the free level, so an earlier one stands in.
-const MODELS = [...new Set([process.env.GEMINI_MODEL?.trim() || "gemini-3.8-flash", "gemini-3.6-flash"])];
+// The newest models are often too busy on the free level, so earlier and lighter ones stand in.
+const MODELS = [...new Set([process.env.GEMINI_MODEL?.trim() || "gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite"])];
 const ENDPOINT = (LOCAL_TEST_MODE && process.env.GEMINI_API_URL) || "https://generativelanguage.googleapis.com/v1beta/interactions";
 export const aiReady = () => KEY.length >= 20;
 
@@ -42,7 +42,9 @@ export async function askGemini(input: string, schema: object, total = 50_000): 
   for (const [i, model] of MODELS.entries()) {
     const last = i === MODELS.length - 1;
     try {
-      res = await send(model, input, schema, last ? Math.max(1_000, end - Date.now()) : Math.round(total * 0.6));
+      // A slow answer must leave time for the next one.
+      const left = Math.max(1_000, end - Date.now());
+      res = await send(model, input, schema, last ? left : Math.min(left, Math.round(total * 0.4)));
     } catch (err) {
       if (last) throw err;
       continue;
