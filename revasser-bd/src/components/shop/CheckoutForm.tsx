@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { CheckCircle2, Minus, Plus, Smartphone, Trash2, Truck } from "lucide-react";
-import { toWhatsAppNumber } from "@/lib/whatsapp";
+import { toWhatsAppNumber, whatsAppChatUrl } from "@/lib/whatsapp";
 import { taka } from "@/lib/format";
 import { useStore, type Details } from "../StoreProvider";
 import { Photo } from "../ui/Photo";
@@ -163,7 +163,17 @@ export function CheckoutForm({ robotKey = "" }: { robotKey?: string }) {
           Total {taka(placed.total)}, {placed.method === "cod" ? "paid in cash when it arrives" : "we will check your payment"}. We will call you on {placed.phone} to confirm before we send it. Keep your order number to check its progress.
         </p>
         <div className="mt-8 flex flex-wrap justify-center gap-2">
-          <a href={`/track-order?ref=${encodeURIComponent(placed.orderNo)}`} className="btn-dark">Track this order</a>
+          {c.whatsapp && (
+            <a
+              href={whatsAppChatUrl(c.whatsapp, `Hello Revasser, I just placed order ${placed.orderNo} (${taka(placed.total)}). Please confirm it.`)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-dark"
+            >
+              Send my order on WhatsApp
+            </a>
+          )}
+          <a href={`/track-order?ref=${encodeURIComponent(placed.orderNo)}`} className={c.whatsapp ? "btn-line" : "btn-dark"}>Track this order</a>
           <Link href="/shop" className="btn-line">Continue shopping</Link>
         </div>
       </div>
