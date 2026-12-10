@@ -75,7 +75,7 @@ export default async function Dashboard() {
             <Empty text="No orders yet." />
           )}
         </Box></>}
-        <Box className="order-2 xl:order-4" title={`Stock to check (${alerts.length})`} note="Pieces shown on the website.">
+        {can(admin.roles, "stock") && <Box className="order-2 xl:order-4" title={`Stock to check (${alerts.length})`} note="Pieces shown on the website.">
           {alerts.length ? (
             <ul className="max-h-80 divide-y divide-adm-line overflow-y-auto text-sm">
               {alerts.map((p) => (
@@ -92,7 +92,7 @@ export default async function Dashboard() {
             <Empty text="Every piece on the website has 5 or more in stock." />
           )}
           <p className="mt-3 text-sm"><Link href="/admin/stock" className="text-adm-brand underline">See all stock</Link></p>
-        </Box>
+        </Box>}
       </div>
     </>
   );

@@ -3,6 +3,7 @@ import { emailList } from "@/lib/roles";
 import { listOrders } from "@/lib/admin-orders";
 import { ordersReady } from "@/lib/orders";
 import { gaId } from "@/lib/ga";
+import { aiReady } from "@/lib/seo-ai";
 import { googleSetup } from "@/lib/google";
 import { badge, card, heading, title, tone } from "@/components/admin/ui";
 
@@ -35,6 +36,10 @@ export default async function Status() {
     {
       name: "Saving changes to the website",
       rows: [{ name: "Website saving (GitHub)", state: process.env.GITHUB_TOKEN?.trim() ? "ok" : "off", text: process.env.GITHUB_TOKEN?.trim() ? "Products, content and settings can be saved from here." : "Add GITHUB_TOKEN in Vercel to save from the admin." }],
+    },
+    {
+      name: "AI helper",
+      rows: [{ name: "AI key (Google Gemini)", state: aiReady() ? "ok" : "off", text: aiReady() ? "Saved. The SEO AI helper is on." : "Optional. Add GEMINI_API_KEY in Vercel." }],
     },
     {
       name: "Google numbers",

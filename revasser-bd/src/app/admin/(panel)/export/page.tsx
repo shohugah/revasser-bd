@@ -9,7 +9,7 @@ const FILES = [
 ];
 
 export default async function Export() {
-  const admin = await requireAdmin("orders");
+  const admin = await requireAdmin("export");
   return (
     <>
       <h1 className={title}>Export</h1>

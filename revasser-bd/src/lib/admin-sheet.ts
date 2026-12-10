@@ -15,7 +15,7 @@ const asked = Number(process.env.ADMIN_CACHE_SECONDS ?? "");
 /** 0 reads the sheet every time. */
 const CACHE_SECONDS = process.env.ADMIN_CACHE_SECONDS && asked >= 0 ? asked : 120;
 
-const LISTS = { report: ["orders", "products"], admin_orders: ["orders"], admin_products: ["products"], admin_coupons: ["coupons"] } as const;
+const LISTS = { report: ["orders", "products"], admin_orders: ["orders"], admin_products: ["products"], admin_coupons: ["coupons"], admin_team: ["team"] } as const;
 type Action = keyof typeof LISTS;
 
 // The kept copy holds customer details, so it is stored encrypted.

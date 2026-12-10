@@ -21,7 +21,7 @@ export async function GET(req: NextRequest) {
   if (!admin) return fail("Please sign in again.", 401);
   const kind = req.nextUrl.searchParams.get("kind") ?? "";
   if (!["orders", "customers", "products"].includes(kind)) return fail("Choose orders, customers or products.", 400);
-  if (!can(admin.roles, kind === "products" ? "products" : "orders")) return fail("Your account is not allowed to do this.", 403);
+  if (!can(admin.roles, "export") || !can(admin.roles, kind === "products" ? "products" : "orders")) return fail("Your account is not allowed to do this.", 403);
   if (tooMany(`admin-export:${admin.email}`, 20)) return fail("Too many downloads. Please wait a few minutes.", 429);
 
   let body: string;
