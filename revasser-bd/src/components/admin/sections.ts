@@ -1,9 +1,10 @@
-import { BarChart3, Boxes, Download, HeartPulse, History, FileText, Images, LayoutDashboard, Package, Percent, Puzzle, Search, Settings, ShoppingCart, Star, UserCog, Users } from "lucide-react";
+import { BarChart3, Boxes, Download, HeartPulse, History, FileText, Images, LayoutDashboard, Package, Percent, Puzzle, Search, Settings, ShoppingCart, Sparkles, Star, UserCog, Users } from "lucide-react";
 import type { Area } from "@/lib/roles";
 
 // `area` says who sees the item. The screen and its save route check it again on the server.
 export const SECTIONS: { slug: string; name: string; icon: typeof Package; area: Area; stage: number; about: string }[] = [
   { slug: "", name: "Dashboard", icon: LayoutDashboard, area: "any", stage: 2, about: "Sales, order statuses and low stock at a glance." },
+  { slug: "assistant", name: "AI Assistant", icon: Sparkles, area: "owner", stage: 11, about: "Type a command and approve what it suggests." },
   { slug: "products", name: "Products", icon: Package, area: "products", stage: 3, about: "Add, edit and hide products, upload photos, set prices and stock." },
   { slug: "stock", name: "Stock", icon: Boxes, area: "stock", stage: 8, about: "What is left of every piece." },
   { slug: "orders", name: "Orders", icon: ShoppingCart, area: "orders", stage: 4, about: "See orders and change their status." },

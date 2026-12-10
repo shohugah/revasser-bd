@@ -22,7 +22,7 @@ export default async function Extensions() {
   const state = (id: string): State => {
     if (id === "visitors") return gaId() && google.property && google.robot ? on : off;
     if (id === "search") return google.robot ? on : off;
-    if (id === "ai") return aiReady() ? on : off;
+    if (id === "ai" || id === "assistant") return aiReady() ? on : off;
     if (id === "cod") return !settings ? unknown : settings.cod ? on : off;
     if (id === "bkash") return !settings ? unknown : settings.bkash ? on : off;
     if (id === "nagad") return !settings ? unknown : settings.nagad ? on : off;

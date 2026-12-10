@@ -12,6 +12,7 @@ export const EXTENSIONS: Extension[] = [
   { id: "coupons", name: "Coupons", about: "Discount codes customers type at checkout.", href: "/admin/coupons", manage: "Open" },
   { id: "reviews", name: "Customer reviews", about: "Reviews shown on product pages.", href: "/admin/reviews", manage: "Open" },
   { id: "seo", name: "SEO tools", about: "Titles, descriptions, sitemap, redirects and checks for Google.", href: "/admin/seo", manage: "Open" },
+  { id: "assistant", name: "AI Assistant", about: "Type a command to change your shop or ask about sales. You approve every change.", href: "/admin/assistant", manage: "Open" },
   { id: "ai", name: "AI SEO helper", about: "Drafts Google titles and descriptions each day for you to approve.", href: "/admin/seo/ai", manage: "Open" },
   { id: "export", name: "Export", about: "Download orders, customers and products as a spreadsheet file.", href: "/admin/export", manage: "Open" },
   { id: "points", name: "Points and rewards", about: "Customers earn points on orders. Needs customer accounts first.", soon: true },
