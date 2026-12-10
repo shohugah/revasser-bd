@@ -98,6 +98,25 @@ export function CheckoutForm({ robotKey = "" }: { robotKey?: string }) {
   // Shown as a guide only: the server works out the fee from the district again.
   const inside = form.district === c.insideDistrict;
   const fee = form.district ? (inside ? c.insideFee : c.outsideFee) : 0;
+  // "Outside Dhaka" tapped before a district outside Dhaka is chosen: that box shows as picked while the list asks which district.
+  const [wantOutside, setWantOutside] = useState(false);
+  const districtList = useRef<HTMLSelectElement>(null);
+  function chooseDelivery(isInside: boolean) {
+    if (isInside) {
+      setWantOutside(false);
+      setForm((f) => ({ ...f, district: c.insideDistrict }));
+      return;
+    }
+    if (form.district && !inside) return;
+    setWantOutside(true);
+    setForm((f) => ({ ...f, district: "" }));
+    const list = districtList.current;
+    if (!list) return;
+    list.scrollIntoView({ block: "center", behavior: "smooth" });
+    list.focus({ preventScroll: true });
+    // Opens the district list straight away where the browser allows it.
+    try { list.showPicker?.(); } catch { /* the focused list is enough */ }
+  }
   const discount = coupon ? Math.min(coupon.discount, subtotal) : 0;
   const total = subtotal + fee - discount;
   const wallets = c.payNumber ? ([c.bkash && ["bkash", "bKash"], c.nagad && ["nagad", "Nagad"]].filter(Boolean) as [Method, string][]) : [];
@@ -231,7 +250,7 @@ export function CheckoutForm({ robotKey = "" }: { robotKey?: string }) {
           </div>
           <label className={label}>Email (optional)<input {...bind("email")} type="email" autoComplete="email" maxLength={120} className={box} /></label>
           <label className={label}>District
-            <select id="district" name="district" required value={form.district} onChange={(e) => setForm((f) => ({ ...f, district: e.target.value }))} className={box}>
+            <select ref={districtList} id="district" name="district" required value={form.district} onChange={(e) => setForm((f) => ({ ...f, district: e.target.value }))} className={box}>
               <option value="" disabled>Choose your district</option>
               {c.districts.map((d) => <option key={d} value={d}>{d}</option>)}
             </select>
@@ -249,19 +268,30 @@ export function CheckoutForm({ robotKey = "" }: { robotKey?: string }) {
           <h3 className={`${heading} mb-4`}>Delivery</h3>
           <ul aria-live="polite" className="num grid grid-cols-2 gap-3">
             {([[true, c.insideLabel, c.insideFee], [false, c.outsideLabel, c.outsideFee]] as const).map(([isInside, name, amount]) => {
-              const on = !!form.district && inside === isInside;
+              const on = form.district ? inside === isInside : wantOutside && !isInside;
               return (
-                <li key={name} aria-current={on || undefined} className={`flex min-h-16 flex-col justify-center border px-4 py-3 transition-colors duration-quick ease-silk ${on ? "border-ink bg-soft" : "border-ink/15 text-muted"}`}>
-                  <span className="text-sm leading-snug">{name} Delivery{on && <span className="sr-only"> (your district)</span>}</span>
-                  <span className="mt-1 flex flex-wrap items-baseline justify-between gap-x-2">
-                    <span className={`text-base ${on ? "text-ink" : ""}`}>{taka(amount)}</span>
-                    {on && <span className="flex items-center gap-1.5 text-xs text-muted"><Truck className="h-3.5 w-3.5" strokeWidth={1.25} />{form.district}</span>}
-                  </span>
+                <li key={name} aria-current={on || undefined} className="flex">
+                  <button
+                    type="button"
+                    aria-pressed={on}
+                    onClick={() => chooseDelivery(isInside)}
+                    className={`flex min-h-16 w-full flex-col justify-center border px-4 py-3 text-left transition-colors duration-quick ease-silk focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-ink ${on ? "border-ink bg-soft" : "border-ink/15 text-muted hover:border-ink/40 hover:text-ink"}`}
+                  >
+                    <span className="text-sm leading-snug">{name} Delivery{on && form.district && <span className="sr-only"> (your district)</span>}</span>
+                    <span className="mt-1 flex w-full flex-wrap items-baseline justify-between gap-x-2">
+                      <span className={`text-base ${on ? "text-ink" : ""}`}>{taka(amount)}</span>
+                      {on && <span className="flex items-center gap-1.5 text-xs text-muted"><Truck className="h-3.5 w-3.5" strokeWidth={1.25} />{form.district || "Choose district"}</span>}
+                    </span>
+                  </button>
                 </li>
               );
             })}
           </ul>
-          {!form.district && <p className="mt-2 text-sm text-muted">Choose your district above: the fee is set by it.</p>}
+          {!form.district && (
+            <p className="mt-2 text-sm text-muted">
+              {wantOutside ? `Choose your district above for ${c.outsideLabel} delivery.` : "Tap where it goes, or choose your district above: the fee is set by it."}
+            </p>
+          )}
         </div>
 
         <fieldset className="mt-8">
