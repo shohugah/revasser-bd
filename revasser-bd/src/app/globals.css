@@ -4,7 +4,7 @@
 
 @layer base {
   html { -webkit-text-size-adjust: 100%; scroll-padding-top: 7.5rem; }
-  body { @apply bg-page font-sans text-ink antialiased; font-size: 1rem; line-height: 1.6; counter-reset: house; }
+  body { @apply bg-page font-sans text-ink antialiased; font-size: 1rem; line-height: 1.6; }
   h1, h2, h3 { @apply font-serif font-normal; text-wrap: balance; }
   p { text-wrap: pretty; }
   button, [role="button"], summary { cursor: pointer; }
@@ -21,10 +21,7 @@
   .label { @apply text-xs font-normal uppercase tracking-[0.2em]; }
   .display-xl { @apply font-serif text-[clamp(3.5rem,8vw,8.75rem)] leading-[0.92] tracking-[-0.015em]; }
   .display-lg { @apply font-serif text-[clamp(2.5rem,5.2vw,5.5rem)] leading-[1] tracking-[-0.01em]; }
-  /* Home section titles: a small running number above ("01") and a short accent line below.
-     Both are decoration only, so screen readers skip them (the "/ ''" part). */
-  .house-title { counter-increment: house; }
-  .house-title::before { content: counter(house, decimal-leading-zero) / ""; @apply mb-5 block font-sans text-xs tracking-[0.2em] text-muted; font-variant-numeric: tabular-nums lining-nums; }
+  /* Home section titles: a short accent line below. Decoration only, so screen readers skip it (the "/ ''" part). */
   .house-title::after { content: "" / ""; @apply mt-6 block h-px w-10 bg-accent; }
   .display-md { @apply font-serif text-[clamp(1.875rem,3.1vw,3.25rem)] leading-[1.08]; }
 
