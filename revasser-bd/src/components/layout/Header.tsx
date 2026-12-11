@@ -180,27 +180,27 @@ export function Header({ nav, announcements, logoImage, badge, searchPlaceholder
             })}
           </ul>
 
-          <div id="mega-shop" className="mega absolute inset-x-0 top-full border-y border-ink/10 bg-page" data-open={menu === "shop"} onMouseEnter={() => show("shop")}>
-            <div className="shell grid grid-cols-[minmax(0,17rem)_1fr] gap-16 py-12">
+          <div id="mega-shop" className="mega absolute inset-x-0 top-full max-h-[calc(100vh-11rem)] overflow-y-auto overscroll-contain border-y border-ink/10 bg-page" data-open={menu === "shop"} onMouseEnter={() => show("shop")}>
+            <div className="shell grid grid-cols-[minmax(0,24rem)_1fr] gap-12 py-8">
               <div>
-                <p className="label mb-5 text-muted">Departments</p>
-                <ul className="space-y-1">
+                <p className="label mb-3 text-muted">Departments</p>
+                <ul className="grid grid-cols-2 gap-x-8 text-sm">
                   {categories.map((c) => (
                     <li key={c.id}>
-                      <Link href={`/shop/${c.slug}`} className="block py-1.5 hover:underline hover:underline-offset-4">{c.name}</Link>
+                      <Link href={`/shop/${c.slug}`} className="block py-1 hover:underline hover:underline-offset-4">{c.name}</Link>
                     </li>
                   ))}
                 </ul>
-                <Link href="/shop" className="link-line mt-5"><span>Shop everything</span></Link>
+                <Link href="/shop" className="link-line mt-4"><span>Shop everything</span></Link>
               </div>
               <ul className="grid max-w-5xl grid-cols-3 gap-5 justify-self-end">
                 {collections.slice(0, 3).map((c) => (
                   <li key={c.id}>
                     <Link href={`/shop/${c.slug}`} className="group block">
-                      <div className="relative aspect-[4/5] w-[19vw] max-w-[20rem] overflow-hidden bg-soft">
-                        {menu === "shop" && <Photo src={c.image} alt="" sizes="20vw" className="transition-transform duration-panel ease-silk group-hover:scale-[1.03]" />}
+                      <div className="relative aspect-[4/5] w-[12vw] max-w-[12rem] overflow-hidden bg-soft">
+                        {menu === "shop" && <Photo src={c.image} alt="" sizes="12vw" className="transition-transform duration-panel ease-silk group-hover:scale-[1.03]" />}
                       </div>
-                      <p className="mt-4 font-serif text-2xl">{c.name}</p>
+                      <p className="mt-2 font-serif text-lg">{c.name}</p>
                     </Link>
                   </li>
                 ))}
@@ -209,36 +209,36 @@ export function Header({ nav, announcements, logoImage, badge, searchPlaceholder
           </div>
 
           {previews.map((p) => (
-            <div key={p.href + p.label} className="mega absolute inset-x-0 top-full border-y border-ink/10 bg-page" data-open={menu === p.href} onMouseEnter={() => show(p.href)}>
-              <div className="shell grid grid-cols-[minmax(0,24rem)_1fr] gap-16 py-12">
+            <div key={p.href + p.label} className="mega absolute inset-x-0 top-full max-h-[calc(100vh-11rem)] overflow-y-auto overscroll-contain border-y border-ink/10 bg-page" data-open={menu === p.href} onMouseEnter={() => show(p.href)}>
+              <div className="shell grid grid-cols-[minmax(0,22rem)_1fr] gap-12 py-8">
                 <div className="flex flex-col items-start">
-                  <p className="display-md">{p.title}</p>
-                  <p className="mt-4 text-muted">{p.description}</p>
+                  <p className="font-serif text-3xl leading-tight">{p.title}</p>
+                  <p className="mt-2 text-sm text-muted">{p.description}</p>
                   {p.departments.length > 0 && (
-                    <ul className="mt-6 space-y-1">
+                    <ul className="mt-4 text-sm">
                       {p.departments.map((d) => (
                         <li key={d.id}>
-                          <Link href={`/shop/${d.slug}`} className="block py-1.5 hover:underline hover:underline-offset-4">{d.name}</Link>
+                          <Link href={`/shop/${d.slug}`} className="block py-1 hover:underline hover:underline-offset-4">{d.name}</Link>
                         </li>
                       ))}
                     </ul>
                   )}
-                  <Link href={p.href} className="link-line mt-auto pt-8"><span>View {p.label}</span></Link>
+                  <Link href={p.href} className="link-line mt-auto pt-5"><span>View {p.label}</span></Link>
                 </div>
                 <ul className="flex justify-end gap-5">
                   {p.pieces.map((piece) => (
-                    <li key={piece.id} className="w-[18vw] max-w-[19rem]">
+                    <li key={piece.id} className="w-[12vw] max-w-[12rem]">
                       <Link href={productHref(piece.id)} className="block">
                         <div className="relative aspect-square overflow-hidden bg-soft">
-                          {menu === p.href && <Photo src={piece.images[0]} alt="" sizes="20vw" />}
+                          {menu === p.href && <Photo src={piece.images[0]} alt="" sizes="12vw" />}
                         </div>
-                        <p className="mt-3 text-sm">{piece.name}</p>
+                        <p className="mt-2 text-sm">{piece.name}</p>
                       </Link>
                     </li>
                   ))}
                   {p.pieces.length === 0 && (
-                    <li className="relative aspect-[3/2] w-[38vw] max-w-[40rem] overflow-hidden bg-soft">
-                      {menu === p.href && <Photo src={p.image} alt="" sizes="40vw" className="object-[50%_25%]" />}
+                    <li className="relative aspect-[16/9] w-[28vw] max-w-[24rem] overflow-hidden bg-soft">
+                      {menu === p.href && <Photo src={p.image} alt="" sizes="28vw" className="object-[50%_25%]" />}
                     </li>
                   )}
                 </ul>
