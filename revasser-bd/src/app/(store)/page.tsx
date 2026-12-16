@@ -29,6 +29,8 @@ export default async function HomePage() {
             "@context": "https://schema.org",
             "@type": "Organization",
             name: seo.siteName,
+            // Other ways people type the shop's name, so Google links them to this site.
+            alternateName: ["Revasser BD", "RevasserBD", "Revasser Bangladesh"],
             url: SITE,
             logo: absolute("/brand/logo/icon.png"),
             email: content.footer.supportEmail || undefined,
@@ -39,6 +41,7 @@ export default async function HomePage() {
             "@context": "https://schema.org",
             "@type": "WebSite",
             name: seo.siteName,
+            alternateName: ["Revasser BD", "RevasserBD", "Revasser Bangladesh"],
             url: SITE,
           },
         ]}
